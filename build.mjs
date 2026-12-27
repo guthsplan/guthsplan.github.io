@@ -33,15 +33,20 @@ function parsePost(file) {
     meta[k] = v;
   }
   const body = m[2];
-  const words = body.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length;
+  // interactive posts keep their own page in content/interactive/<name>/
+  const text = meta.interactive
+    ? read(`content/interactive/${meta.interactive}/index.html`).replace(/<(style|script|pre)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
+    : body;
+  const words = text.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length;
   const slug = meta.slug || file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
   return { ...meta, slug, html: marked.parse(body), minutes: Math.max(1, Math.round(words / 230)), url: `/blog/${slug}/` };
 }
 const posts = fs.readdirSync(path.join(ROOT, 'content/posts'))
   .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
+  .sort()
   .map(parsePost)
   .filter((p) => p.draft !== 'true')
-  .sort((a, b) => (a.date < b.date ? 1 : -1));
+  .sort((a, b) => b.date.localeCompare(a.date)); // same day: file-name order
 
 const fmtLong = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
@@ -277,6 +282,35 @@ const postPage = (p) => {
   });
 };
 
+/* Interactive posts: a full page with its own layout and scripts. The build adds the
+   site's head tags, nav, theme toggle and series links, then copies the scripts next to it. */
+function interactivePage(p) {
+  const dir = `content/interactive/${p.interactive}`;
+  const set = posts.filter((x) => x.series && x.series === p.series);
+  const i = set.indexOf(p);
+  const part = p.series ? `${esc(p.series)}, part ${i + 1} of ${set.length}` : '';
+  const link = (x, label) => (x ? `<a href="${x.url}"><small>${label}</small>${esc(x.title)}</a>` : '<span></span>');
+  const parts = {
+    head: `<meta name="description" content="${esc(p.summary)}">
+<meta property="og:title" content="${esc(p.title)} · ${esc(site.name)}">
+<meta property="og:description" content="${esc(p.summary)}">
+<meta property="og:image" content="${site.url}${p.thumb}">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/interactive.css?v=${hash('assets/css/interactive.css')}">`,
+    bar: `<div class="site-bar">${nav('blog').replace(/^<nav class="site-nav">|<\/nav>$/g, '')}<button type="button" aria-label="Toggle theme" onclick="var r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}">${ICON_MOON}${ICON_SUN}</button></div>`,
+    part: `<span>${part}</span><span>${fmtLong(p.date)} · ${p.minutes} min read</span>`,
+    series: p.series ? `<div class="series">${link(set[i - 1], 'Previous')}${link(set[i + 1], 'Next')}</div>` : '',
+  };
+  let html = read(`${dir}/index.html`).replace(/<!-- site:(\w+) -->/g, (m, k) => parts[k] ?? m);
+  // cache busting for the page's own scripts
+  html = html.replace(/<script src="([\w-]+\.js)">/g, (m, f) => `<script src="${f}?v=${hash(`${dir}/${f}`)}">`);
+  return html;
+}
+
 const notFound = layout({ title: 'not found', body: `<section class="block"><p class="meta">404 — nothing here. <a class="special" href="/">go home</a></p></section>` });
 
 const feed = `<?xml version="1.0" encoding="UTF-8"?>
@@ -294,7 +328,12 @@ function build() {
   fs.rmSync(path.join(ROOT, 'blog'), { recursive: true, force: true });
   write('index.html', home);
   write('blog/index.html', blog);
-  for (const p of posts) write(`blog/${p.slug}/index.html`, postPage(p));
+  for (const p of posts) {
+    write(`blog/${p.slug}/index.html`, p.interactive ? interactivePage(p) : postPage(p));
+    if (!p.interactive) continue;
+    const dir = `content/interactive/${p.interactive}`;
+    for (const f of fs.readdirSync(path.join(ROOT, dir))) if (f !== 'index.html') write(`blog/${p.slug}/${f}`, read(`${dir}/${f}`));
+  }
   write('publications/index.html', publications);
   write('misc/index.html', misc);
   write('404.html', notFound);

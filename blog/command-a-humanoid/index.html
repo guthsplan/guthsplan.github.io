@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to command a humanoid · Hyungu Kim</title>
+<meta name="description" content="Eight levels of command, from a goal in words down to joint force. Who writes each one, what it can say, and where it breaks.">
+<meta property="og:title" content="How to command a humanoid · Hyungu Kim">
+<meta property="og:description" content="Eight levels of command, from a goal in words down to joint force. Who writes each one, what it can say, and where it breaks.">
+<meta property="og:image" content="https://guthsplan.github.io/assets/img/thumbs/command-a-humanoid.webp">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/interactive.css?v=6a09a2f1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#141713);--pane:light-dark(#f0f3eb,#1b1f1a);--ink:light-dark(#20241f,#e8ebe3);--mute:light-dark(#5c6459,#a3ab9e);--line:light-dark(#dbe0d5,#32382f);--acc:light-dark(#3f6d50,#8cc49c);--red:light-dark(#b8361f,#f0826e);--amb:light-dark(#a86a00,#e8b04a);--blu:light-dark(#2f64a8,#8db6ea);--serif:Newsreader,"Iowan Old Style",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.68 "Instrument Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}h1,h2,h3{font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#view{position:sticky;top:0;height:100vh;height:100dvh;background:var(--pane);overflow:hidden;order:2}
+#wires,#scene{position:absolute;inset:0;width:100%;height:100%}#wires{pointer-events:none}
+#wires path{fill:none;stroke-width:2;stroke:var(--k)}#wires path.off{opacity:.22}#wires .tr{stroke-dasharray:6 6}#wires circle{fill:var(--k)}
+.n{position:absolute;left:0;top:0;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.28;text-align:center;cursor:pointer;transition:opacity .45s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;justify-content:center}
+.n b{font-weight:600}.n small{color:var(--mute);font-size:13px}.n.hot{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}.n.new{background:var(--acc);border-color:var(--acc);color:var(--bg)}.n.new small{color:inherit;opacity:.85}.n.dim{opacity:.4}.n.gone{opacity:0;pointer-events:none}
+#cap{position:absolute;left:14px;right:14px;top:12px;display:flex;gap:12px;align-items:center;min-height:52px}
+#cap p{margin:0;flex:1;font:500 19px/1.25 var(--serif)}#cap small{display:block;font:14px/1.3 "Instrument Sans",sans-serif;color:var(--mute)}
+.bt{min-height:44px;min-width:44px;padding:0 13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:14px}.bt[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#key{position:absolute;left:14px;bottom:10px;right:14px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}#key i{display:inline-block;width:20px;border-top:3px solid var(--k);margin-right:6px;vertical-align:middle}#key .tr{border-top-style:dashed}
+main{padding:0 clamp(18px,4vw,64px);max-width:680px;width:100%;justify-self:end}
+header{padding:26px 0 0;display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
+h1{font:400 clamp(38px,4.4vw,56px)/1.05 var(--serif);letter-spacing:-.025em;margin:clamp(36px,9vh,96px) 0 20px}
+.lede{font-size:18.5px;line-height:1.6;color:var(--mute);margin:0 0 24px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:28px 0 0;padding:14px 0;border-block:1px solid var(--line);font-size:15px}nav a{text-decoration:none;padding:9px 0;color:var(--mute)}nav a:hover{color:var(--ink)}
+.note{border-left:3px solid var(--acc);padding:2px 0 2px 18px;color:var(--mute);font-size:15px;margin:22px 0}.note b{color:var(--ink);font-weight:600}
+h2{font:400 clamp(30px,3vw,38px)/1.12 var(--serif);letter-spacing:-.018em;margin:0 0 18px}h2 i{font:400 15px var(--serif);color:var(--mute);margin-right:12px;vertical-align:.5em}
+h3{font:500 25px/1.2 var(--serif);margin:0 0 12px}
+section{padding:clamp(70px,13vh,130px) 0 0}.s{padding:clamp(56px,14vh,140px) 0}.s.f{padding-top:0}p{margin:0 0 16px}
+dl{margin:18px 0 0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}dt{font-weight:600}dd{margin:0}dl+p{margin-top:18px}
+.t{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--mute);white-space:nowrap}.t.i{border-style:dashed;color:var(--red)}
+blockquote{margin:30px 0;font:400 25px/1.32 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.lab{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:20px 0;font-size:15px}.lab label.r{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.6em;gap:12px;align-items:center}.lab output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.lab p{margin:10px 0 0;line-height:1.5}input[type=range]{accent-color:var(--acc);height:44px;width:100%}.row{display:flex;flex-wrap:wrap;gap:8px}
+.bars{margin:20px 0;font-size:15px}.bars div{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 4em;gap:12px;align-items:center;padding:5px 0}.bars i{height:14px;border-radius:2px;background:var(--c,var(--acc))}.bars b{font-weight:600;text-align:right}
+@media(max-width:900px){.wrap{display:block}#view{height:52vh;height:52svh;z-index:3;border-bottom:1px solid var(--line)}main{margin:auto}html{scroll-padding-top:calc(52svh + 16px)}h1{margin-top:28px}.s{padding:44px 0 110px}
+.n{padding:3px 6px;font-size:13px;line-height:1.15;border-radius:6px}.n small,#cap small,#key{display:none}#cap{top:6px;left:8px;right:8px;gap:8px;min-height:44px}#cap p{font-size:16px}#cap .bt{padding:0 9px}}
+@media(max-width:430px){dl div{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr}}
+#lad{position:absolute;left:12px;top:84px;width:118px;display:flex;flex-direction:column;gap:3px;border-left:2px solid var(--line)}#lad button{min-height:34px;text-align:left;background:none;border:0;padding:2px 4px 2px 10px;font-size:13px;line-height:1.2;color:var(--mute);cursor:pointer;margin-left:-2px;border-left:4px solid transparent}#lad button.on{border-color:var(--acc);color:var(--ink);font-weight:600}
+@media(max-width:900px){#lad{display:none}}
+</style>
+<div class="site-bar"><a href="/">about</a><a href="/blog/" aria-current="page">blog</a><a href="/publications/">publications</a><a href="/misc/">misc</a><button type="button" aria-label="Toggle theme" onclick="var r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 2.6a9.6 9.6 0 1 0 12 12.1.7.7 0 0 0-.9-.9A7.8 7.8 0 0 1 10.3 3.5a.7.7 0 0 0-.9-.9Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></div>
+<div class="wrap">
+<aside id="view" aria-label="Animated diagram of one humanoid and its command stack"><svg id="scene" aria-hidden="true"></svg><svg id="wires" aria-hidden="true"></svg><div id="nodes"></div><div id="lad" role="group" aria-label="Command ladder"></div>
+<div id="cap"><p aria-live="off"><span id="ct"></span><small id="cs"></small></p><button class="bt" id="tt" hidden>Training</button><button class="bt" id="pp">Pause</button><button class="bt" id="nx" aria-label="Next stage">Next</button></div>
+<div id="key"><span style="--k:var(--acc)"><i></i>command</span><span style="--k:var(--amb)"><i></i>seen or sensed</span><span style="--k:var(--red)"><i></i>force</span><span style="--k:var(--blu)"><i class="tr"></i>training only</span></div></aside>
+<main>
+<header><span>Humanoid notes, part 2 of 5</span><span>December 27, 2026 · 13 min read</span></header>
+<div data-k="hero">
+<h1>How to command a humanoid</h1>
+<p class="lede">You can tell a robot "clean the table", or you can tell its left knee to push with 40 newton-metres. Everything in humanoid control is a choice of where to stand between those two, and who does the talking.</p>
+<p>Scroll, and the diagram shows each way to command one Unitree G1. Tap any box to learn what it does. On a wide screen, the ladder beside it marks how fine the command is, and each rung is a link.</p>
+<p class="note"><b>How to read the tags.</b> <span class="t">Paper</span> reported by the source linked beside it. <span class="t">Guide</span> from my own study notes. <span class="t i">Inferred</span> my reasoning, not a published result.</p>
+<nav aria-label="Contents"><a href="#two">1. Two separate choices</a><a href="#ladder">2. The ladder of commands</a><a href="#writers">3. Who writes the command</a><a href="#bodies">4. Who carries it out</a><a href="#systems">5. Whole systems compared</a><a href="#choose">6. What you must decide</a><a href="#next">7. Where to start</a><a href="#read">8. Reading list</a></nav></div>
+
+<section id="two"><h2><i>1</i>Two separate choices</h2>
+<div class="s f" data-k="two"><h3>Who writes, and what is written</h3>
+<p>Papers are usually sorted by names such as VLA, WAM or RUA. Those names say <b>who writes the command</b>. They do not say <b>what the command is</b>.</p>
+<p>The two can be mixed freely. A VLA can write walking speeds or motion tokens. A person in a headset can write exactly the same tokens. Once you separate them, the field gets much smaller:</p>
+<dl><div><dt>Writer</dt><dd>A person, a motion generator, a VLA, a WAM, an agent, or an optimizer.</dd></div><div><dt>Command</dt><dd>A goal, a skill, an object path, body points, a motion, joint angles, or forces.</dd></div><div><dt>Executor</dt><dd>The body controller that keeps balance and makes the command real.</dd></div></dl>
+<blockquote>The command is a contract. What it leaves out, the layer below must guess.</blockquote></div>
+<div class="s" data-k="why"><h3>Why not one network from words to motors?</h3>
+<p>Because the layers live at different speeds. Meaning changes every few seconds. Balance changes every few milliseconds. A model large enough to understand a kitchen is usually too slow to catch a stumble.</p>
+<p>Figure states its split plainly. In <a href="https://www.figure.ai/news/helix-02">Helix 02</a>, System 2 reasons about the task, System 1 outputs joint targets 200 times a second, and System 0 balances 1,000 times a second. <span class="t">Paper</span> Nvidia's <a href="https://nvlabs.github.io/SuperSONIC/">SuperSONIC</a> uses the same three names.</p>
+<p>So the real question is not whether to split. It is <b>where to cut, and what to pass across the cut</b>.</p></div>
+</section>
+
+<section id="ladder"><h2><i>2</i>The ladder of commands</h2>
+<p>Eight rungs, coarse to fine. Going down, you gain control and lose help. The moving dots get denser because finer commands must be sent more often.</p>
+<div class="s" data-k="r1"><h3>1. A goal in words</h3>
+<dl><div><dt>You decide</dt><dd>What should be true at the end. "Put the bottle in the cabinet."</dd></div><div><dt>Left to the robot</dt><dd>Everything: the order of steps, the route, the motion, the balance.</dd></div><div><dt>Used by</dt><dd>System 2 in <a href="https://www.figure.ai/news/helix-02">Helix 02</a> and <a href="https://nvlabs.github.io/SuperSONIC/">SuperSONIC</a></dd></div><div><dt>Breaks when</dt><dd>The words are vague, or a step fails and nobody notices.</dd></div></dl><p>This is the easiest rung to use and the hardest to debug. When it fails, you cannot tell which layer was wrong.</p></div>
+<div class="s" data-k="r2"><h3>2. A skill or tool call</h3>
+<dl><div><dt>You decide</dt><dd>One action with its settings: walk here, move the hand there, close the fingers.</dd></div><div><dt>Left to the robot</dt><dd>How to do each skill, and how to stay upright.</dd></div><div><dt>Used by</dt><dd>Robot-use agents. <a href="https://snu-pi.github.io/HumanoidToolBench/">HumanoidToolBench</a> gives its agents four tools: inverse kinematics, finger poses, walking and a tool locator.</dd></div><div><dt>Breaks when</dt><dd>The needed skill is not on the menu.</dd></div></dl><p>A good menu can be short. <a href="https://arxiv.org/abs/2612.18627">Lento</a> tested this on robot arms. Free coding reached 63.5% success. Five commands reached 61.3%. Without a command to reach a seen point, 41.2%. Without looking again after each action, <b>18.1%</b>. <span class="t">Paper</span></p>
+<p>The last number is the lesson. Feedback after each command mattered more than having more commands.</p></div>
+<div class="s" data-k="r3"><h3>3. Where the object should go</h3>
+<dl><div><dt>You decide</dt><dd>The path of the box, where to hold it, when to lift.</dd></div><div><dt>Left to the robot</dt><dd>The whole body motion that achieves it.</dd></div><div><dt>Used by</dt><dd><a href="https://lunarlab-gatech.github.io/CoMic-Bench/">CoLift</a>, and the object part of <a href="https://bostondynamics.com/blog/picking-up-momentum/">Atlas MPC</a></dd></div><div><dt>Breaks when</dt><dd>The object is unknown, or the task has no object, such as dancing.</dd></div></dl><p>This rung describes the result instead of the robot, so the same command could suit a different body. In return, the body controller must understand objects, not only motion. <span class="t i">Inferred</span></p></div>
+<div class="s" data-k="r4"><h3>4. A few body points</h3>
+<dl><div><dt>You decide</dt><dd>Where the hands, feet and torso should be over the next moments.</dd></div><div><dt>Left to the robot</dt><dd>Every joint in between.</dd></div><div><dt>Used by</dt><dd><a href="https://bostondynamics.com/blog/large-behavior-models-atlas-find-new-footing/">Atlas LBM</a>: gripper, neck, torso, hand and foot poses, sent 30 times a second. Headset teleoperation often works the same way.</dd></div><div><dt>Breaks when</dt><dd>Two postures reach the same points, and only one of them is safe.</dd></div></dl><p>Each prediction covers 48 steps, about 1.6 seconds, and Atlas usually carries out half before predicting again. <span class="t">Paper</span> That pair of numbers, <b>how far you plan and how much you execute</b>, is part of the command too.</p></div>
+<div class="s" data-k="r5"><h3>5. The whole motion</h3>
+<dl><div><dt>You decide</dt><dd>The pose of the entire body over time, written as angles or as a compressed <b>motion token</b>.</dd></div><div><dt>Left to the robot</dt><dd>Balance, timing corrections and force.</dd></div><div><dt>Used by</dt><dd><a href="https://arxiv.org/abs/2505.02833">TWIST</a> with poses. <a href="https://arxiv.org/abs/2511.07820">SONIC</a>, <a href="https://arxiv.org/abs/2606.09215">MotionWAM</a> and <a href="https://arxiv.org/abs/2608.06375">ω-0</a> with tokens.</dd></div><div><dt>Breaks when</dt><dd>The world is not where the motion assumed it was.</dd></div></dl><p>Why compress a motion into a token? It is easier for a large model to predict. In SONIC's tests, a VLA that wrote tokens averaged 68% success. The same setup writing explicit body poses averaged 27%. <span class="t">Paper</span></p></div>
+<div class="s" data-k="r5b"><h3>5+. A motion, pinned to the world</h3>
+<p>A motion alone says how to climb, not where the stairs are. If the robot drifts ten centimetres, a perfect climbing motion lands on the edge.</p>
+<p><a href="https://nvlabs.github.io/SuperSONIC/">SuperSONIC</a> adds a second token, the <b>intention token</b>. It holds target positions for 14 body parts over the next 0.9 seconds, such as where each foot should land. Those targets stay fixed on the stair even when the robot drifts.</p>
+<div class="bars"><div><span>Long clips, motion only</span><i style="width:30.3%;--c:var(--red)"></i><b>30.3%</b></div><div><span>With world targets</span><i style="width:77.3%"></i><b>77.3%</b></div></div>
+<p>Terrain success on long simulated clips. <span class="t">Paper</span> One detail is easy to miss: the body controller reportedly gets <b>no depth image and no height map</b>. (<a href="https://emergent.sh/news/nvidia-supersonic-one-vision-policy-unitree-g1">press summary</a>) It is still blind. The command carries the scene to it.</p></div>
+<div class="s" data-k="r6"><h3>6. Mixed: walking speed plus arm angles</h3>
+<dl><div><dt>You decide</dt><dd>Speed, turning and height for the legs. Exact angles for the arms, hands and waist.</dd></div><div><dt>Left to the robot</dt><dd>Leg motion and balance.</dd></div><div><dt>Used by</dt><dd><a href="https://arxiv.org/abs/2502.13013">HOMIE</a>, <a href="https://arxiv.org/abs/2610.23872">DUET</a>, <a href="https://arxiv.org/abs/2609.34782">CoHuB</a> (31 joint angles + 4 base numbers), <a href="https://snu-pi.github.io/HumanoidToolBench/">HumanoidToolBench</a></dd></div><div><dt>Breaks when</dt><dd>The feet matter: kicking, climbing, bracing against a wall.</dd></div></dl><p>This is coarse for the legs and fine for the arms. It is the most practical rung for table work, and arm models can be swapped freely. DUET ran two different VLAs on one unchanged walking policy. <span class="t">Paper</span></p>
+<p>It cannot say "put your foot there". No amount of intelligence above can fix that, because the sentence does not exist in the language. <span class="t i">Inferred</span></p></div>
+<div class="s" data-k="r7"><h3>7. Joint targets</h3>
+<dl><div><dt>You decide</dt><dd>All 29 angles, about 50 times a second.</dd></div><div><dt>Left to the robot</dt><dd>Only the motor loop, which pulls each joint toward its angle.</dd></div><div><dt>Used by</dt><dd><a href="https://arxiv.org/abs/2511.19236">SENTINEL</a>, which goes from text straight to joint targets. Also System 1 in <a href="https://www.figure.ai/news/helix-02">Helix 02</a>, at 200 times a second, with System 0 still underneath.</dd></div><div><dt>Breaks when</dt><dd>The model is slow, or pauses even briefly.</dd></div></dl><p>Every balance decision is now yours. SENTINEL shows it can be done, with 99.45% success in simulation. Its real-robot evidence is a few demonstrations, not measured rates. <span class="t">Paper</span></p></div>
+<div class="s" data-k="r8"><h3>8. Force and stiffness</h3>
+<dl><div><dt>You decide</dt><dd>How hard to push, how much to yield, or how much torque each motor makes.</dd></div><div><dt>Left to the robot</dt><dd>Almost nothing.</dd></div><div><dt>Used by</dt><dd><a href="https://bostondynamics.com/blog/picking-up-momentum/">Atlas MPC</a> chooses contact forces. <a href="https://arxiv.org/abs/2511.04679">GentleHumanoid</a> takes a force limit as an input.</dd></div><div><dt>Breaks when</dt><dd>You need to know the contact, and usually you do not.</dd></div></dl><p>This is the most neglected rung. Look back at the others: a goal, a path, a pose and a token all fail to say <b>how hard</b>. Wiping a board and brushing past it can be the same motion.</p>
+<p>GentleHumanoid adds one number to a motion command: a force limit, trained between 5 and 15 newtons. With it, the robot can hold a balloon without crushing it. <span class="t">Paper</span> One extra number bought a new ability.</p></div>
+</section>
+
+<section id="writers"><h2><i>3</i>Who writes the command</h2>
+<p>Any of these writers can use several of the rungs above. The filled box is the writer.</p>
+<div class="s" data-k="w1"><h3>A person</h3>
+<p>Someone in a headset, a motion-capture suit or a small exoskeleton moves, and the robot follows. This is slow and expensive, and it is where most training data comes from.</p>
+<p>It also tests the lower layers. If a skilled person cannot do the task through your command, no model will. <span class="t i">Inferred</span> <b>Always teleoperate through the same command your model will write.</b> TWIST measured about 0.9 seconds of total delay, which is a useful warning. <span class="t">Paper</span></p></div>
+<div class="s" data-k="w2"><h3>A motion generator</h3>
+<p>A model turns "walk like you are tired", or a joystick, into a body motion. <a href="https://arxiv.org/abs/2603.15546">Kimodo</a> does this from text and constraints. SONIC includes a planner that replans as often as every 100 milliseconds. <span class="t">Paper</span></p>
+<p>It knows how people move. It does not know what is in front of the robot.</p></div>
+<div class="s" data-k="w3"><h3>A VLA: vision-language-action model</h3>
+<p>Camera image and instruction go in, commands come out. It learns by copying demonstrations. It knows many objects and words, and predicts a short burst of commands at a time.</p>
+<p>The command it writes changes the result as much as the model does. SONIC's token test above changed only the output format.</p></div>
+<div class="s" data-k="w4"><h3>A WAM: world-action model</h3>
+<p>A WAM learns to predict <b>what will happen</b> along with what to do, usually as video. The hope is that predicting the future teaches physics that copying does not.</p>
+<p>Speed is the cost. <a href="https://arxiv.org/abs/2602.15922">DreamZero</a> has 14 billion parameters and runs at 7 predictions a second. MotionWAM runs at 4.9 on a data-centre GPU and writes SONIC tokens. ω-0 predicts the future only while training, and skips it when running. <span class="t">Paper</span></p>
+<p>One comparison is unusually clean. On nine real G1 tasks, MotionWAM reached 76.1%, and its best VLA-style baseline reached 43.9%. All of them wrote the <b>same SONIC tokens</b> and learned from the same data, so the gap comes from the writer. <span class="t">Paper</span> It is one paper, on one robot.</p></div>
+<div class="s" data-k="w5"><h3>An RUA: robot-use agent</h3>
+<p>A general model such as GPT-6 Astra uses the robot like a tool. It looks, issues one command, reads the result, and decides again. No robot training is needed. An older cousin, <b>code as policy</b>, writes a whole program at once and runs it without looking.</p>
+<p><a href="https://snu-pi.github.io/HumanoidToolBench/">HumanoidToolBench</a> tested both on a simulated G1. The best agent picked up the right tool 100% of the time. On tasks that also required using the tool, agents succeeded in <b>1 of 216</b> episodes. <span class="t">Paper</span></p>
+<p>That is a rung problem as much as an intelligence problem. The menu included a tested recipe for picking up, and none for using. <span class="t i">Inferred</span> Agents are strong at choosing and weak where the menu ends.</p></div>
+<div class="s" data-k="w6"><h3>An optimizer: model predictive control</h3>
+<p>MPC learns nothing. It holds a physics model, imagines the next moments, and solves for the best motion again and again. Boston Dynamics' version plans every joint and the forces on a carried object together. <a href="https://bostondynamics.com/blog/picking-up-momentum/">Blog</a></p>
+<p>It handles new weights and shapes without training, if you can describe them. It is as good as its model, and a bad model usually means a fall. <span class="t">Paper</span></p></div>
+</section>
+
+<section id="bodies"><h2><i>4</i>Who carries it out</h2>
+<p>The body controller decides which rungs are open to you. Most now start from the same recipe: copy human motion in simulation.</p>
+<div class="s" data-k="b1"><h3>SONIC: one tracker for almost any motion</h3>
+<p>SONIC trained on 611 hours of human motion, with a network of up to 42 million parameters. Robot motion, human motion and headset input all pass through separate encoders into <b>one shared token</b>. One decoder turns the token and the robot's own state into joint targets. <a href="https://arxiv.org/abs/2511.07820">SONIC</a></p>
+<p>That shared token is the reason so many systems sit on top of it. It gave the field a common language. It followed 99.2% of 124 motions on the real robot. <span class="t">Paper</span></p>
+<p><b>Its limit:</b> it follows motion. It is not told about objects or forces.</p></div>
+<div class="s" data-k="b2"><h3>SuperMimic: the same job, far cheaper</h3>
+<p>SONIC took about 21,000 GPU-hours. <a href="https://arxiv.org/abs/2610.28480">SuperMimic</a> passed the return of SONIC's released model after <b>3 hours on one GPU</b>. <span class="t">Paper</span></p>
+<p>The trick is to learn a fast copy of the simulator that can be differentiated. Trial and error becomes direct correction: the model tells the policy which way to improve.</p>
+<p>The authors note the GPU types differ and that the comparison is on training motions. It also covers flat ground only, with no objects. Even so, training your own tracker is now possible for a small lab.</p></div>
+<div class="s" data-k="b3"><h3>A residual: keep the tracker, add the task</h3>
+<p>A tracker alone moves correctly and still drops the box, because it never learned to push. Freeze it, and train a small network that adds a <b>correction</b> on top.</p>
+<div class="bars"><div><span>Tracker alone</span><i style="width:10%;--c:var(--red)"></i><b>10%</b></div><div><span>Trained from scratch</span><i style="width:0%"></i><b>0%</b></div><div><span>Tracker + correction</span><i style="width:92.5%"></i><b>92.5%</b></div></div>
+<p>Mean success on four object tasks, simulated. <a href="https://arxiv.org/abs/2510.05070">ResMimic</a> The correction needs the object's position, and one is trained per task. <span class="t">Paper</span></p></div>
+<div class="s" data-k="b4"><h3>A compliant body: know when to yield</h3>
+<p>A normal tracker treats a hug as a disturbance and fights it. GentleHumanoid trains against simulated springs, so yielding becomes the correct answer. On the real robot, two baselines peaked at 51 and 25 newtons in a static test. <span class="t">Paper</span></p>
+<p>The authors report overshoots of 1 to 3 newtons on hardware. Treat the limit as a target, not a safety guarantee.</p></div>
+</section>
+
+<section id="systems"><h2><i>5</i>Whole systems compared</h2>
+<div class="s f" data-k="sys"><h3>Same three boxes, different cuts</h3>
+<p>Every full system is a writer, a command and an executor. Click a name to load it.</p>
+<style>.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;line-height:1.35;width:100%}th{font-weight:600;padding:8px 8px 8px 0;border-bottom:1px solid var(--ink);vertical-align:bottom;text-align:left}td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:middle}td button{min-height:44px;background:none;border:0;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;cursor:pointer}.mx th,.mx td{text-align:center;padding:0 3px;height:42px;font-size:13.5px}.mx th{height:auto;padding-bottom:8px}.mx th:first-child,.mx td:first-child{text-align:left}td i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--acc)}td i.y{background:var(--acc)}.mx tr.on td{background:color-mix(in srgb,var(--acc) 13%,transparent)}.need b{display:inline-block;padding:3px 10px;margin:3px 4px 3px 0;border-radius:14px;border:1px solid var(--line);font-weight:400;color:var(--mute)}.need b.y{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}#q{width:100%;height:46px;padding:0 14px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}</style>
+<div class="scroll"><table><thead><tr><th>System</th><th>Writer</th><th>Command</th><th>Executor</th></tr></thead><tbody id="sy"></tbody></table></div>
+<p style="margin-top:16px">Read down the command column. There is no agreed answer. Helix 02 writes joint targets and keeps a fast controller underneath. Most G1 systems write something coarser, and leave the legs to the body. <span class="t i">Inferred</span></p></div>
+</section>
+
+<section id="choose"><h2><i>6</i>What you must decide</h2>
+<div class="s f" data-k="choose"><h3>Start from the task, not the model</h3>
+<p>Pick a task. The marked items are what its command must be able to say. Then see which rungs can say it.</p>
+<div class="row" id="tasks"></div><div class="lab"><div class="need" id="need"></div><p id="tw" style="min-height:4.5em"></p></div>
+<div class="scroll"><table class="mx"><thead><tr><th>Rung</th><th>Goal, stop</th><th>Speed</th><th>Hand pose</th><th>Body pose</th><th>Foot spot</th><th>Object path</th><th>Force</th></tr></thead><tbody id="mx"></tbody></table></div>
+<p style="font-size:15px;color:var(--mute);margin-top:12px">Filled: can say it. Ring: only partly, or only through a hidden default. Shaded rows cover the whole task. My reading. <span class="t i">Inferred</span></p>
+<p>No single rung covers everything. That is why real systems stack two or three.</p></div>
+<div class="s" data-k="seven"><h3>Seven decisions for any command</h3>
+<dl><div><dt>1. Content</dt><dd>Goal, object, motion or force? Name the thing you would complain about if it went wrong.</dd></div>
+<div><dt>2. Reference frame</dt><dd>Relative to the robot, the object, or the room? Robot-relative drifts. Room-relative needs the robot to know where it is.</dd></div>
+<div><dt>3. Rate</dt><dd>How often is it sent? What does the body do if the next one is late?</dd></div>
+<div><dt>4. Horizon</dt><dd>How far ahead does it reach, and how much is executed before looking again?</dd></div>
+<div><dt>5. Ownership</dt><dd>Who controls the waist? Two writers for one joint is a fight. No writer is a surprise.</dd></div>
+<div><dt>6. Contact</dt><dd>Is touching allowed, required or forbidden? How hard?</dd></div>
+<div><dt>7. The way back</dt><dd>What does the body report upward? Done, slipping, stuck, too hot? Most systems define the command and forget the reply.</dd></div></dl>
+<p>Decision 7 is the cheapest to improve. Lento lost most of its success without a look after each action. <span class="t i">Inferred</span> for humanoids; the test was on arms.</p></div>
+</section>
+
+<section id="next"><h2><i>7</i>Where to start</h2>
+<div class="s f" data-k="rec"><h3>My recommendation</h3>
+<p><b>Build on rung 5, use SONIC as the body, and spend your effort on what its command cannot say.</b></p>
+<p>SONIC has public code and weights. <span class="t">Guide</span> SuperSONIC is the stronger design, but its code is still "coming soon". Tokens already have several writers on top of them, so your work can be compared.</p>
+<p>What the token cannot say is a short list: where the world is, what the object should do, and <b>how hard to push</b>. SuperSONIC addressed the first. Object paths and corrections address the second. The third is the most open. <span class="t i">Inferred</span></p>
+<p>It also leads straight to two robots. When two robots hold one table, the partner arrives as force through your hands. A command that cannot mention force cannot mention a partner.</p></div>
+<div class="s" data-k="exp"><h3>Three small experiments</h3>
+<ol class="x"><li><b class="h">1. Trace one command</b>Run SONIC in simulation. Save the input motion, the token, the 29 targets and the torque for one second. You will know every rung below 5 by hand.</li>
+<li><b class="h">2. Change only the command</b>One task, such as lifting a box from the floor. Same robot, same start. Command it through rung 6, then 5, then 5 with a correction. Do it by scripted motion first, with no VLA. The differences belong to the command.</li>
+<li><b class="h">3. Add one number</b>Give the body a force target beside the motion. Test on pushing a wall at 10, 20 and 40 newtons. <em>Stop if</em> the ordinary token already reaches them by aiming past the wall: then the number adds nothing.</li></ol>
+<style>ol.x{list-style:none;padding:0;margin:20px 0}ol.x li{border-top:1px solid var(--line);padding:16px 0;font-size:15.5px;line-height:1.55}ol.x b.h{display:block;font:500 20px/1.3 var(--serif);margin-bottom:4px}ol.x em{font-style:normal;color:var(--red);font-weight:600}</style>
+<p>Experiment 3 can fail for a good reason. Joints act like springs, so aiming past a surface already creates force. The question is whether the body can do it <b>on purpose and by amount</b>.</p></div>
+</section>
+
+<section id="read" data-k="end"><h2><i>8</i>Reading list</h2>
+<p>Ordered by what each source teaches. Start with the first in each group.</p>
+<input id="q" type="search" placeholder="Search papers, robots or ideas" aria-label="Search the reading list"><div id="rl"></div><p id="none" hidden>Nothing matches.</p>
+<h3 style="margin-top:44px">Questions</h3><style>details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 34px 14px 0;font-weight:600;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:6px;top:10px;font:400 22px var(--serif);color:var(--mute)}details[open] summary::after{content:"−"}</style>
+<details open><summary>Is a WAM a replacement for a VLA?</summary><p>It is a different way to train the writer. Both can send the same command to the same body. Compare them only when the command and body are held fixed. MotionWAM's own test does this, and the WAM won.</p></details>
+<details><summary>Can an agent control a humanoid with no VLA at all?</summary><p>For choosing, walking and picking up, increasingly yes. For contact-rich work, not yet, on the evidence here. Nvidia shows a middle path: GPT-6 Astra directed a G1 through five deliveries in one run, by giving a trained policy a skill and a target for each step.</p></details>
+<details><summary>Which numbers can I compare?</summary><p>Only those from one paper. Several come from company pages that nobody outside has verified, including the Helix 02 and SuperSONIC results.</p></details>
+<p style="margin-top:30px;font-size:15px;color:var(--mute)">Robot images rendered from the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1">MuJoCo Menagerie G1</a>. Meshes © Unitree Robotics, BSD-3-Clause. <a href="/assets/g1/g1-model-license.txt">Licence</a></p><div style="height:120px"></div><div class="series"><a href="/blog/g1-anatomy/"><small>Previous</small>G1 anatomy</a><a href="/blog/see-learn-decide/"><small>Next</small>How a humanoid sees, learns and decides</a></div></section>
+</main></div>
+<script src="stage.js?v=ccb97e9f"></script><script src="page.js?v=325ea901"></script></body></html>

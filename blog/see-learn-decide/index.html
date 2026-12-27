@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a humanoid sees, learns and decides · Hyungu Kim</title>
+<meta name="description" content="What each layer of a humanoid really sees, how affordances are made, where an agent like GPT-6 Astra can plug in, and which harness ideas hold up.">
+<meta property="og:title" content="How a humanoid sees, learns and decides · Hyungu Kim">
+<meta property="og:description" content="What each layer of a humanoid really sees, how affordances are made, where an agent like GPT-6 Astra can plug in, and which harness ideas hold up.">
+<meta property="og:image" content="https://guthsplan.github.io/assets/img/thumbs/see-learn-decide.webp">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/interactive.css?v=6a09a2f1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#141713);--pane:light-dark(#f0f3eb,#1b1f1a);--ink:light-dark(#20241f,#e8ebe3);--mute:light-dark(#5c6459,#a3ab9e);--line:light-dark(#dbe0d5,#32382f);--acc:light-dark(#3f6d50,#8cc49c);--red:light-dark(#b8361f,#f0826e);--amb:light-dark(#a86a00,#e8b04a);--blu:light-dark(#2f64a8,#8db6ea);--serif:Newsreader,"Iowan Old Style",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.68 "Instrument Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}h1,h2,h3{font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#view{position:sticky;top:0;height:100vh;height:100dvh;background:var(--pane);overflow:hidden;order:2}
+#wires,#scene{position:absolute;inset:0;width:100%;height:100%}#wires{pointer-events:none}
+#wires path{fill:none;stroke-width:2;stroke:var(--k)}#wires path.off{opacity:.22}#wires .tr{stroke-dasharray:6 6}#wires circle{fill:var(--k)}
+.n{position:absolute;left:0;top:0;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.28;text-align:center;cursor:pointer;transition:opacity .45s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;justify-content:center}
+.n b{font-weight:600}.n small{color:var(--mute);font-size:13px}.n.hot{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}.n.new{background:var(--acc);border-color:var(--acc);color:var(--bg)}.n.new small{color:inherit;opacity:.85}.n.dim{opacity:.4}.n.gone{opacity:0;pointer-events:none}
+#cap{position:absolute;left:14px;right:14px;top:12px;display:flex;gap:12px;align-items:center;min-height:52px}
+#cap p{margin:0;flex:1;font:500 19px/1.25 var(--serif)}#cap small{display:block;font:14px/1.3 "Instrument Sans",sans-serif;color:var(--mute)}
+.bt{min-height:44px;min-width:44px;padding:0 13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:14px}.bt[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#key{position:absolute;left:14px;bottom:10px;right:14px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}#key i{display:inline-block;width:20px;border-top:3px solid var(--k);margin-right:6px;vertical-align:middle}#key .tr{border-top-style:dashed}
+main{padding:0 clamp(18px,4vw,64px);max-width:680px;width:100%;justify-self:end}
+header{padding:26px 0 0;display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
+h1{font:400 clamp(38px,4.4vw,56px)/1.05 var(--serif);letter-spacing:-.025em;margin:clamp(36px,9vh,96px) 0 20px}
+.lede{font-size:18.5px;line-height:1.6;color:var(--mute);margin:0 0 24px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:28px 0 0;padding:14px 0;border-block:1px solid var(--line);font-size:15px}nav a{text-decoration:none;padding:9px 0;color:var(--mute)}nav a:hover{color:var(--ink)}
+.note{border-left:3px solid var(--acc);padding:2px 0 2px 18px;color:var(--mute);font-size:15px;margin:22px 0}.note b{color:var(--ink);font-weight:600}
+h2{font:400 clamp(30px,3vw,38px)/1.12 var(--serif);letter-spacing:-.018em;margin:0 0 18px}h2 i{font:400 15px var(--serif);color:var(--mute);margin-right:12px;vertical-align:.5em}
+h3{font:500 25px/1.2 var(--serif);margin:0 0 12px}
+section{padding:clamp(70px,13vh,130px) 0 0}.s{padding:clamp(56px,14vh,140px) 0}.s.f{padding-top:0}p{margin:0 0 16px}
+dl{margin:18px 0 0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}dt{font-weight:600}dd{margin:0}dl+p{margin-top:18px}
+.t{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--mute);white-space:nowrap}.t.i{border-style:dashed;color:var(--red)}
+blockquote{margin:30px 0;font:400 25px/1.32 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.lab{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:20px 0;font-size:15px}.lab label.r{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.6em;gap:12px;align-items:center}.lab output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.lab p{margin:10px 0 0;line-height:1.5}input[type=range]{accent-color:var(--acc);height:44px;width:100%}.row{display:flex;flex-wrap:wrap;gap:8px}
+.bars{margin:20px 0;font-size:15px}.bars div{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 4em;gap:12px;align-items:center;padding:5px 0}.bars i{height:14px;border-radius:2px;background:var(--c,var(--acc))}.bars b{font-weight:600;text-align:right}
+@media(max-width:900px){.wrap{display:block}#view{height:52vh;height:52svh;z-index:3;border-bottom:1px solid var(--line)}main{margin:auto}html{scroll-padding-top:calc(52svh + 16px)}h1{margin-top:28px}.s{padding:44px 0 110px}
+.n{padding:3px 6px;font-size:13px;line-height:1.15;border-radius:6px}.n small,#cap small,#key{display:none}#cap{top:6px;left:8px;right:8px;gap:8px;min-height:44px}#cap p{font-size:16px}#cap .bt{padding:0 9px}}
+@media(max-width:430px){dl div{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr}}
+#lad{position:absolute;left:12px;top:84px;width:118px;display:flex;flex-direction:column;gap:3px;border-left:2px solid var(--line)}#lad button{min-height:34px;text-align:left;background:none;border:0;padding:2px 4px 2px 10px;font-size:13px;line-height:1.2;color:var(--mute);cursor:pointer;margin-left:-2px;border-left:4px solid transparent}#lad button.on{border-color:var(--acc);color:var(--ink);font-weight:600}
+@media(max-width:900px){#lad{display:none}}
+#lad{height:auto;top:88px;gap:6px}#lad button{min-height:46px;cursor:default}#lad small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.cd{margin:18px 0}.cd figcaption{font-size:13px;color:var(--mute);margin-bottom:6px;overflow-wrap:anywhere}pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre{font-size:13px;line-height:1.5;margin:0;padding:14px 16px;overflow-x:auto;background:var(--pane);border-left:3px solid var(--acc);border-radius:0 4px 4px 0}code{font-size:.88em;background:var(--pane);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.ow{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;align-items:center}.ow i{width:13px;height:13px;border-radius:50%;border:2px solid var(--acc)}.ow i.y{background:var(--acc)}.ow span{color:var(--mute);font-size:13.5px}
+.pr{border-top:1px solid var(--line);padding:16px 0;font-size:15.5px;line-height:1.5}.pr h4{font:500 20px/1.3 var(--serif);margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.pr h4 em{font:600 13px var(--sans,inherit);font-style:normal;color:var(--acc);white-space:nowrap}.pr.no h4 em{color:var(--red)}.pr p{margin:4px 0}
+.hx td{vertical-align:top}.hx td button{min-height:36px}
+dt a{overflow-wrap:anywhere}.bars b{white-space:nowrap}.bars>div{grid-template-columns:minmax(0,38%) 1fr 74px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;line-height:1.35;width:100%}th{font-weight:600;padding:8px 8px 8px 0;border-bottom:1px solid var(--ink);vertical-align:bottom;text-align:left}td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:middle}td button{min-height:44px;background:none;border:0;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;cursor:pointer}.mx th,.mx td{text-align:center;padding:0 3px;height:42px;font-size:13.5px}.mx th{height:auto;padding-bottom:8px}.mx th:first-child,.mx td:first-child{text-align:left}td i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--acc)}td i.y{background:var(--acc)}.mx tr.on td{background:color-mix(in srgb,var(--acc) 13%,transparent)}.need b{display:inline-block;padding:3px 10px;margin:3px 4px 3px 0;border-radius:14px;border:1px solid var(--line);font-weight:400;color:var(--mute)}.need b.y{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}#q{width:100%;height:46px;padding:0 14px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}</style>
+<div class="site-bar"><a href="/">about</a><a href="/blog/" aria-current="page">blog</a><a href="/publications/">publications</a><a href="/misc/">misc</a><button type="button" aria-label="Toggle theme" onclick="var r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 2.6a9.6 9.6 0 1 0 12 12.1.7.7 0 0 0-.9-.9A7.8 7.8 0 0 1 10.3 3.5a.7.7 0 0 0-.9-.9Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></div>
+<div class="wrap">
+<aside id="view" aria-label="Animated diagram of one humanoid and what feeds it"><svg id="scene" aria-hidden="true"></svg><svg id="wires" aria-hidden="true"></svg><div id="nodes"></div><div id="lad" aria-label="Which clock is running"></div>
+<div id="cap"><p aria-live="off"><span id="ct"></span><small id="cs"></small></p><button class="bt" id="tt" hidden>Training</button><button class="bt" id="pp">Pause</button><button class="bt" id="nx" aria-label="Next stage">Next</button></div>
+<div id="key"><span style="--k:var(--acc)"><i></i>command</span><span style="--k:var(--amb)"><i></i>seen or reported</span><span style="--k:var(--red)"><i></i>force</span><span style="--k:var(--blu)"><i class="tr"></i>training only</span></div></aside>
+<main>
+<header><span>Humanoid notes, part 3 of 5</span><span>December 27, 2026 · 15 min read</span></header>
+<div data-k="hero"><h1>How a humanoid sees, learns and decides</h1>
+<p class="lede">The <a href="/blog/command-a-humanoid/">last page</a> asked what a command can say. This one asks where the command comes from: what the robot sees, what it can grab, what data taught it, and where a model like GPT-6 Astra is allowed to take over.</p>
+<p>Most answers come from reading open code, so you can check them. Keep one thing in mind throughout, which clock is running (wide screens show it beside the diagram): an agent thinks in seconds, a policy in tenths of a second, a body in milliseconds.</p>
+<p class="note"><b>Tags.</b> <span class="t">Code</span> read in the linked repository. <span class="t">Paper</span> reported by a paper or project page. <span class="t">Company</span> a company's own numbers. <span class="t i">Inferred</span> my reasoning.</p>
+<nav aria-label="Contents"><a href="#see">1. How it sees</a><a href="#aff">2. Affordances</a><a href="#hand">3. Which hand</a><a href="#plug">4. Where an agent plugs in</a><a href="#har">5. Harness examples</a><a href="#prin">6. Is it a principle?</a><a href="#data">7. The data stack</a><a href="#when">8. Which method, when</a><a href="#go">9. Where it is going</a><a href="#code">10. Read the code</a></nav></div>
+<section id="see"><h2><i>1</i>How it sees</h2>
+<p>There is no single "robot view". Each layer sees something different, and the fastest layer sees the least.</p><div class="s" data-k="s1"><h3>The body is blind</h3>
+<p><a href="https://arxiv.org/abs/2511.07820">SONIC</a> keeps the robot upright 50 times a second. Its decoder reads the 64-number motion token, plus the last ten readings of five body signals:</p>
+<figure class="cd"><figcaption><a href="https://github.com/NVlabs/GR00T-WholeBodyControl/blob/main/gear_sonic_deploy/policy/release/observation_config.yaml">policy/release/observation_config.yaml</a></figcaption><pre tabindex="0">token_state                             64
+his_base_angular_velocity_10frame       30
+his_body_joint_positions_10frame       290
+his_body_joint_velocities_10frame      290
+his_last_actions_10frame               290
+his_gravity_dir_10frame                 30
+                              total    994</pre></figure>
+<p>No camera, no depth, no contact force. <span class="t">Code</span> It balances by feeling its own joints and tilt, much as you can stand with your eyes closed.</p></div>
+<div class="s" data-k="s2"><h3>The policy sees one picture</h3>
+<p>GR00T N1.7 on a G1 gets one head image, the joint angles, the direction of gravity, and a sentence. No depth and no map.</p>
+<figure class="cd"><figcaption><a href="https://github.com/NVIDIA/Isaac-GR00T/blob/main/gr00t/configs/data/embodiment_configs.py">gr00t/configs/data/embodiment_configs.py</a></figcaption><pre tabindex="0">"unitree_g1_sonic": {
+  video:  ["ego_view"]            # now only
+  state:  legs, waist, arms, hands,
+          "projected_gravity"
+  action: 40 steps of [
+     "motion_token",              # 64
+     "left_hand_joints",          # 7
+     "right_hand_joints" ]        # 7
+}</pre></figure>
+<p>The deployment script asks for a new prediction every 0.4 seconds and plays the actions at 50 per second. <span class="t">Code</span> It has <b>no memory</b>: <code>delta_indices=[0]</code> means the current moment only. <a href="https://research.nvidia.com/labs/gear/gr00t-2/">GR00T 2</a> adds a 0.8-second history and up to four cameras. <span class="t">Paper</span></p></div>
+<div class="s" data-k="s3"><h3>The agent sees a briefing</h3>
+<p>An agent needs to know where things are, not only what they look like. <a href="https://tml.stanford.edu/homebody/">HomeBody</a> runs GPT-6 Astra on a real G1. Every turn, its prompt attaches four pictures:</p>
+<dl><div><dt>1. Camera</dt><dd>The head view</dd></div><div><dt>2. Depth</dt><dd>White is near, black is far or unknown</dd></div><div><dt>3. Map</dt><dd>Walls and free floor, with the robot in blue</dd></div><div><dt>4. From above</dt><dd>Depth projected to a top view, in metres from the torso</dd></div></dl>
+<p>One line in that prompt is worth copying: "white is unobserved, not free." <span class="t">Code</span> An empty area and an unseen area look the same in an image. Mixing them up is how robots walk into tables.</p></div>
+<div class="s" data-k="s4"><h3>From a pixel to a point in the room</h3>
+<p>This is the step that connects language to motion. The model clicks on the image. Geometry turns that click into metres.</p>
+<figure class="cd"><figcaption><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/primitives/observations.py">homebody/primitives/observations.py · Frame.point</a></figcaption><pre tabindex="0">z = depth[v, u]
+p = [(u - cx) * z / fx,
+     (v - cy) * z / fy,  z]
+return world_camera @ p</pre></figure>
+<div class="lab"><canvas id="cam" width="640" height="480" style="width:100%;border-radius:4px;touch-action:none;cursor:crosshair" aria-label="Camera image with a cup, a box and a wall. Click to get a 3D point."></canvas>
+<p id="pt" style="min-height:4.6em;margin-top:12px"></p></div>
+<p>Click the cup, then just beside it. A few pixels off the edge, the depth jumps to the wall, and the hand would reach almost a metre too far. That is why real systems click, then <b>segment the whole object</b>, then use all of its points.</p></div>
+<div class="s" data-k="s5"><h3>What nobody sees</h3>
+<p>Touch is mostly missing. Unitree sells its three-finger hand with 33 pressure sensors. <span class="t">Company</span> Yet SONIC's recording format has no field for touch or force, <span class="t">Code</span> so a policy trained on that data never learns what contact feels like.</p>
+<p>HomeBody works around it. It compares how far each finger closed with how hard its motor is working. If the thumb and one other finger both stop early while pushing, something is held. <span class="t">Code</span></p></div>
+</section>
+<section id="aff"><h2><i>2</i>Affordances: where and how to act</h2>
+<p>An affordance is what an object offers <b>to this body</b>. A handle affords pulling, if your hand fits and your arm reaches. So it always answers three questions: where to touch, how to approach, and whether this robot can.</p><div class="s" data-k="a1"><h3>Way 1: calculate it</h3>
+<p>No learning. Take the object's visible points, try many closing directions, and keep those where the object fits between the fingers. Then check that the arm reaches and hits nothing.</p>
+<figure class="cd"><figcaption><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/helpers/grasp.py">homebody/helpers/grasp.py · skills/pick.py</a></figcaption><pre tabindex="0">for angle in closing_angles(points, count):
+    closing = [cos(angle), sin(angle), 0]
+    if lo <= ptp(points @ closing) <= hi:
+        yield closing        # it fits
+# then, in order:
+# width → pre_reachable → grasp_reachable
+#       → descent_clear → approach_clear</pre></figure>
+<div class="lab"><label>Object width <b id="wv"></b><input type="range" id="w" min="2" max="18" value="6"></label><label>Object length <b id="lv"></b><input type="range" id="l" min="2" max="24" value="16"></label><canvas id="gr" width="640" height="300" style="width:100%" aria-label="Top view of an object with the closing directions that fit"></canvas><p id="gt"></p></div>
+<p>Green lines are directions where a hand opening up to 9 cm would fit. The opening is my example value. When none fit, HomeBody returns <code>NO_GRASP</code> with a count of which test failed, and the agent can try something else.</p></div>
+<div class="s" data-k="a2"><h3>Way 2: a network proposes grasps</h3>
+<p><a href="https://arxiv.org/abs/2603.22435">CaP-X</a> chains two trained models. SAM 3 finds the object from a word. Contact-GraspNet proposes grasps from the depth image, each with a score. The code takes the best one. <span class="t">Code</span></p>
+<figure class="cd"><figcaption><a href="https://github.com/capgym/cap-x/blob/main/capx/integrations/franka/control.py">capx/integrations/franka/control.py</a></figcaption><pre tabindex="0">mask   = sam3(rgb, "red cube")
+grasps, scores = grasp_net(depth, K, mask)
+best   = grasps[scores.argmax()]</pre></figure>
+<p>This handles odd shapes better. But the score means "likely to hold", not "right for the task". It may happily grab a knife by the blade. <span class="t i">Inferred</span></p></div>
+<div class="s" data-k="a3"><h3>Way 3: a model points</h3>
+<p>A large model knows which part of a mug matters. So let it mark the picture, and let a trained policy do the motion. <a href="https://research.nvidia.com/labs/gear/gr00t-2/">GR00T 2</a> draws a grasp point and a release point onto the camera image.</p>
+<div class="bars"><div><span>Short tasks, words only</span><i style="width:40%;--c:var(--red)"></i><b>40%</b></div><div><span>With points</span><i style="width:92%"></i><b>92%</b></div><div><span>Long tasks, words only</span><i style="width:1.7%;--c:var(--red)"></i><b>1.7%</b></div><div><span>With points</span><i style="width:53.3%"></i><b>53.3%</b></div></div>
+<p><span class="t">Company</span> The training labels were free: every demonstration already shows where the gripper closed and opened, so those moments <b>become</b> the points. The limit is stated too: two points cannot describe pouring or scooping.</p></div>
+<div class="s" data-k="a4"><h3>Way 4: mine it from people</h3>
+<p><a href="https://arxiv.org/abs/2608.05215">VLAff</a> watches first-person video, rebuilds the hands in 3D, and records where people touched, how they gripped, and how they moved. That produced 5.6 million "where" labels and 11.6 million grasp and path labels. <span class="t">Paper</span></p>
+<p>It covers far more objects than any robot has touched. What it lacks is the third question: a human hand could do it, but can yours?</p></div>
+</section>
+<section id="hand"><h2><i>3</i>Which hand, when</h2>
+<div class="s f" data-k="h1"><h3>The unhandy valley</h3>
+<p>Max Titov's essay <a href="https://www.maxtitov.me/writing/the-unhandy-valley">The Unhandy Valley</a> makes a useful claim. Usefulness does not rise steadily with complexity. Simple grippers do most tasks. Complex hands pay off only when they fully commit to copying ours. <b>In between is a dip</b>: hands that look human but cannot pinch well.</p>
+<p>He puts the G1's own Dex3-1 in the dip. It is an opinion, not a measurement. But one thing makes a good hand in either camp, and it is easy to test: can the thumb meet the fingertip face to face?</p></div>
+<div class="s" data-k="h2"><h3>A seven-joint hand, used as a gripper</h3>
+<p>The code supports him. HomeBody's whole hand command is one number:</p>
+<figure class="cd"><figcaption><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/primitives/robot.py">homebody/primitives/robot.py</a></figcaption><pre tabindex="0">def grip(epoch, side, closure):
+    """0 open, 1 the calibrated close"""</pre></figure>
+<p>GR00T's walking-speed setup for the G1 carries the comment "G1 hand is controlled by binary signals like a gripper". <span class="t">Code</span> So the robot carries seven joints of cost, weight and heat, and uses one.</p>
+<p>Its SONIC setup does send all seven angles. Whether the data behind them contains real finger skill is a separate question.</p></div>
+<div class="s" data-k="h3"><h3>Pick the hand from the task</h3>
+<div class="row" id="hands"></div><div class="lab"><p id="hw" style="font:500 22px/1.3 var(--serif)"></p><p id="hy" style="min-height:6em;margin-top:8px"></p></div>
+<p>My recommendation for a G1 research project: <b>start with a two-finger gripper</b> unless your question is about fingers. One number is easy to record, easy to learn and easy to compare. NVIDIA's own real G1 test with GR00T N1.7 used a gripper, and reached 73.6% over 216 pickups. <span class="t">Code</span></p></div>
+<div class="s" data-k="h4"><h3>When fingers really earn their place</h3>
+<p>There is evidence on the other side. In <a href="https://arxiv.org/abs/2404.16823">one two-handed study</a>, people doing four tasks with grippers suffered slips and shaky holds that multi-finger hands avoided. <span class="t">Paper</span> Several contacts resist twisting. Two do not.</p>
+<p>Fingers cost more upstream, though. A 2026 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13798495">review</a> notes that public robot data is still mostly arms with grippers. And <a href="https://arxiv.org/abs/2612.28344">GrimoDex</a> reports that Astra could correct targets with a gripper but struggled to coordinate finger contacts directly. <span class="t">Paper</span></p>
+<p>So a hand choice is also a <b>data choice</b> and an <b>agent choice</b>. A gripper is something a language model can already use.</p></div>
+</section>
+<section id="plug"><h2><i>4</i>Where an agent can plug in</h2>
+<p>A robot-use agent (RUA) is a general model that uses the robot as a tool. There are five places to put it. They differ in one thing: how long the robot can wait for an answer.</p><div class="s" data-k="p1"><h3>A. Offline, before the robot moves</h3>
+<p>The agent writes training material: programs, rewards, scenes. Nobody is waiting, so it can think for hours. In <a href="https://arxiv.org/abs/2612.29980">InterHarness</a>, a coding agent wrote over 60 task programs in a week and produced more than 70 hours of checked G1 motion in simulation. <span class="t">Paper</span></p>
+<p>This is the most underrated position. The agent's slowness costs nothing, and its result runs at full speed later.</p></div>
+<div class="s" data-k="p2"><h3>B. Between skills</h3>
+<p>The agent calls one skill, waits, reads the result, decides again. This is HomeBody. While a skill runs, the agent is not involved at all.</p>
+<p>It works because the robot is <b>safe to leave standing</b> between skills. The authors do report visible pauses while Astra thinks. <span class="t">Paper</span></p></div>
+<div class="s" data-k="p3"><h3>C. Steering a trained policy</h3>
+<p>The policy does the motion. The agent chooses its sentence, or clicks its target. <a href="https://nvlabs.github.io/SuperSONIC/">SuperSONIC</a> was driven this way: GPT-6 Astra sent commands to the policy through an API, for five deliveries in one 7.5-minute run. <span class="t">Company</span></p>
+<p>GR00T 2 goes further. Its agent watches progress, and if a part drops, it takes over with its own code, then hands control back. One agent turn takes about 7.5 seconds. <span class="t">Paper</span></p></div>
+<div class="s" data-k="p4"><h3>D. Setting the hand target itself</h3>
+<p>No trained policy. The agent sends a hand position, a planner moves there, and the agent looks again. In <a href="https://zefanw.github.io/JustRUA/">JustRUA</a>, each move is cut off after 20 control steps:</p>
+<figure class="cd"><figcaption><a href="https://github.com/ZefanW/JustRUA/blob/main/policy/JustRUA/policy.py">policy/JustRUA/policy.py</a></figcaption><pre tabindex="0">CONTROL_CAP = 20
+"Accepted: execute the first 20 of N
+ controls. The rest will not execute."</pre></figure>
+<p>That cap is a clever trade. It forces the model to look again before a bad plan goes far. It was tested on fixed arms, which can pause safely in mid-air. <span class="t i">Inferred</span> A walking robot often cannot.</p></div>
+<div class="s" data-k="p5"><h3>E. Writing code that reacts for it</h3>
+<p>A slow model can own a fast reaction, if it writes the loop in advance: "close until the finger motors push back, then lift". The program runs at robot speed. This is the real argument for code over single commands, and the idea behind <a href="https://arxiv.org/abs/2603.22435">CaP-X</a>.</p>
+<p>In a <a href="https://arxiv.org/abs/2612.35138">cross-robot study</a>, GPT-6.3 Astra could issue direct commands or write such programs. It passed 72 of 145 simulated tasks. <span class="t">Paper</span></p></div>
+<div class="s" data-k="p6"><h3>What can it own?</h3>
+<p>Set how long one agent turn takes, and see what is still possible.</p>
+<div class="lab"><label>One turn takes <b id="tv"></b><input type="range" id="tt2" min="-2" max="1.3" step=".005" value=".88"></label><div class="row" id="tp"></div><div id="own" style="margin-top:14px"></div></div>
+<p>I found no example of an agent writing SONIC's tokens directly. Fifty per second is one reason. The other is that a token has no meaning a language model could read. <span class="t i">Inferred</span></p></div>
+</section>
+<section id="har"><h2><i>5</i>Harness examples</h2>
+<p>A harness is everything around the model: what it is shown, what it may call, what it gets back, and what stops it. Same model, different harness, different robot.</p><div class="s" data-k="x1"><h3>HomeBody: every skill is a contract</h3>
+<p>The best one to read first, since it runs on a real G1. A skill must declare five things, or the program refuses to start:</p>
+<figure class="cd"><figcaption><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/skills/contract.py">homebody/skills/contract.py · pick.py</a></figcaption><pre tabindex="0">NEEDS    = ("base_velocity", "arm_target",
+            "grip", "advance", "stop")
+FAILURES = ("NO_GRASP", "UNREACHABLE",
+            "TARGET_MOVED",
+            "LIFT_NOT_VERIFIED", ...)
+PROMPT   = "pick: point_normalized_1000 [x,y],
+  a pixel in the middle of the object ..."
+def prepare(...)   # plan, move nothing
+def execute(...)   # run the plan</pre></figure>
+<p>The model answers with one JSON object: a sentence on what it sees, a skill name, and arguments. If the object moved, the answer is <code>TARGET_MOVED</code>. If the camera data is too old, it is <code>STALE_OBSERVATION</code>. The skill stops instead of guessing. <span class="t">Code</span></p>
+<p><b>Selling point:</b> it drops the trained VLA completely, and explores an unknown kitchen by itself first. <b>Caution:</b> the project page shows videos, not success rates.</p></div>
+<div class="s" data-k="x2"><h3>CaP-X: how much help should code get?</h3>
+<p>The model writes Python against functions such as <code>segment_sam3_text_prompt</code>, <code>solve_ik</code> and <code>navigate_to_pose</code>. CaP-X changes how much help those functions give, in eight levels, and measures the difference.</p>
+<dl><div><dt>More help</dt><dd>Success rises steadily from raw functions to ready-made ones</dd></div><div><dt>Show errors</dt><dd>Returning the printed output improves most models</dd></div><div><dt>Show images</dt><dd>Adding raw pictures <b>hurt</b></dd></div><div><dt>Describe images</dt><dd>A second model says what changed, in words. This helped every time</dd></div></dl>
+<p><span class="t">Paper</span> That last part is one setting in the code: <code>use_img_differencing: true</code>. It asks for "objective information and no assumptions". <span class="t">Code</span></p>
+<p><b>Selling point:</b> it turned "agents can code robots" into a measurable claim. Practising with rewards also helped: a small model went from 24% to 84% at lifting a cube on a real arm. <span class="t">Paper</span></p></div>
+<div class="s f" data-k="x3"><h3>The rest, side by side</h3>
+<p>Click a name to see it in the diagram.</p><div class="scroll"><table class="hx"><thead><tr><th>Harness</th><th>What the model sends</th><th>What it proved</th></tr></thead><tbody id="hx"></tbody></table></div></div>
+</section>
+<section id="prin"><h2><i>6</i>Is it all really a principle?</h2>
+<div class="s f" data-k="pr"><h3>Six claims, checked against each other</h3>
+<p>One paper's selling point is not a law. I kept a claim only if separate teams, with different robots, found the same thing.</p><div id="pr"></div>
+<p>So four hold up, and two do not. The surviving four share one idea: <b>let the model choose, let geometry measure, let a fast loop touch, and always report back.</b> <span class="t i">Inferred</span></p></div>
+</section>
+<section id="data"><h2><i>7</i>The data stack</h2>
+<p>Robot data comes in layers. The cheap layers are huge and miss the action. The expensive layers have the action and are tiny.</p><div class="s" data-k="d1"><h3>The pyramid</h3>
+<p>GR00T 2 trained on all three at once. <span class="t">Company</span></p>
+<div class="bars"><div><span>People, head camera</span><i style="width:100%"></i><b>402,730 h</b></div><div><span>Handheld grippers</span><i style="width:2.6%"></i><b>10,184 h</b></div><div><span>Robot, teleoperated</span><i style="width:5.8%"></i><b>23,500 h</b></div></div>
+<p>Body controllers use a fourth kind: motion capture. SONIC used about 611 hours. <span class="t">Paper</span> The public set BONES-SEED holds 142,220 motions, about 288 hours, already fitted to the G1. <span class="t">Code</span></p>
+<p>These numbers should not be compared as equals. An hour of robot data contains the exact command. An hour of video contains a guess at it.</p></div>
+<div class="s" data-k="d2"><h3>One row of robot data</h3>
+<p>This is what SONIC's recorder saves, 50 times a second, while a person drives the G1:</p>
+<figure class="cd"><figcaption><a href="https://github.com/NVlabs/GR00T-WholeBodyControl/blob/main/gear_sonic/data/features_sonic_vla.py">gear_sonic/data/features_sonic_vla.py</a></figcaption><pre tabindex="0">ego_view                 480 × 640 × 3
+state                    every joint angle
+eef_state                14   both wrists
+projected_gravity        3
+action.motion_token      64   ← the label
+teleop.smpl_joints       72   ← the person
+left/right_hand_joints   7 + 7
+task_description         text</pre></figure>
+<p>Two choices matter here. The label is the <b>token</b>, not the joint angles, so a policy learns SONIC's language. And the person's raw pose is saved too, so labels can be remade if the controller changes. <span class="t i">Inferred</span></p>
+<p>What is absent: touch, force, depth, and the other person or robot in the scene. <span class="t">Code</span></p></div>
+<div class="s" data-k="d3"><h3>How a video of a person becomes robot data</h3>
+<p>The hard part is inventing the missing action. The common recipe:</p>
+<dl><div><dt>1. Recover</dt><dd>Find the camera path and 3D hands or body in every frame</dd></div><div><dt>2. Re-centre</dt><dd>Express hand motion relative to the wrist or head, so camera motion cancels out</dd></div><div><dt>3. Retarget</dt><dd>Fit the motion to the robot's joint lengths and limits</dd></div><div><dt>4. Replay</dt><dd>Run it through the body controller in simulation. Now you have joints, gravity and tokens</dd></div><div><dt>5. Filter</dt><dd>Drop what falls, slides or passes through objects</dd></div></dl>
+<p><a href="https://arxiv.org/abs/2610.18950">λ0</a> does step 4 with SONIC itself: human motion is encoded into the same 64-number token, and a simulated G1 supplies the 29 joints and gravity. <span class="t">Paper</span> The result has the <b>same format as teleoperation</b>. That is the trick that lets video and robot data share one model.</p>
+<p>More does help: <a href="https://arxiv.org/abs/2602.16710">EgoScale</a> found that prediction error falls steadily with the logarithm of human hours, up to about 20,000. <span class="t">Paper</span> Each further gain costs ten times more.</p></div>
+<div class="s" data-k="d4"><h3>Room cameras instead of head cameras</h3>
+<p><a href="https://affordance.homes/">Affordance</a> is a data company, so the name is not a method here. Its <a href="https://affordance.homes/lbr/">CoRL project</a> films people with room cameras, with nothing worn. It rebuilds everyone in simulation, then renders each person's first-person view.</p>
+<p>That gives something head cameras cannot: <b>both people at once</b>, so one can become the robot and the other stays as its partner. On a real G1, greeting worked every time. Pointing at an object to fetch worked in 2 of 5 tries. <span class="t">Company</span></p>
+<p>For multi-robot work, this is the most relevant data idea on this page. Its <a href="https://affordance.homes/humanoids2026/">Humanoids 2026 samples</a> also include touch, voice, and paired failures and retries, which most sets throw away.</p></div>
+<div class="s f" data-k="d5"><h3>What each source is missing</h3>
+<div class="scroll"><table class="mx"><thead><tr><th>Source</th><th>Robot view</th><th>Exact action</th><th>Balance</th><th>Touch</th><th>Partner</th><th>Cheap</th></tr></thead><tbody id="ds"></tbody></table></div>
+<p style="font-size:15px;color:var(--mute);margin-top:12px">Filled: yes. Ring: partly or estimated. My reading of typical sets. <span class="t i">Inferred</span></p>
+<p>No row is complete, so every large model mixes them. The touch column is nearly empty. That is the same gap the last page found in the commands.</p></div>
+</section>
+<section id="when"><h2><i>8</i>Which method, when</h2>
+<div class="s f" data-k="w"><h3>They are not rivals</h3>
+<p>Motion generators, VLAs and agents look like competing answers. Mostly they answer different questions:</p>
+<dl><div><dt>Motion generator</dt><dd>What would a natural movement look like? It never looks at the room</dd></div><div><dt>VLA or WAM</dt><dd>Given this picture, what should my body do in the next second?</dd></div><div><dt>Agent (RUA)</dt><dd>What should happen next, and did the last thing work?</dd></div><div><dt>RL</dt><dd>How do I do this one thing better than my teacher?</dd></div><div><dt>MPC</dt><dd>Given known weights and shapes, what is the best motion right now?</dd></div></dl>
+<p>So they stack. A generator makes motions, a tracker learns them, the tracker records data, a VLA learns from that data, and an agent calls the VLA.</p></div>
+<div class="s" data-k="w2"><h3>Choose by what you have</h3>
+<div class="row" id="ms"></div><div class="lab"><p id="mw" style="font:500 22px/1.3 var(--serif)"></p><p id="my" style="min-height:7.5em;margin-top:8px"></p></div>
+<p>The quick test: <b>Does it need to see?</b> If not, use a motion generator. <b>Is contact delicate?</b> If so, use a trained policy. <b>Is the hard part deciding?</b> Then use an agent. <span class="t i">Inferred</span></p></div>
+</section>
+<section id="go"><h2><i>9</i>Where it is going</h2>
+<p>Three models appeared within six weeks. Each makes a different bet on the same problem: thinking is slow, acting is fast, and they must share knowledge.</p><div class="s" data-k="g1"><h3>π1: teach action from the start</h3>
+<p>Earlier π models took a finished vision-language model and added control. <a href="https://www.pi.website/blog/pi1">π1</a> puts robot actions into pretraining, beside text, images and video. It has three parts: an 8-billion-parameter part that understands, one that generates actions and video, and one that judges how well things are going. <span class="t">Company</span></p>
+<p>The evidence is a swap test. Replacing its base with an ordinary vision-language model cut long-task successes from 9.8 to 3.4 per hour.</p></div>
+<div class="s" data-k="g2"><h3>GR00T 2: predict the future</h3>
+<p>One 2-billion-parameter model produces future video and actions together. Its bet is that human video becomes useful once the model must predict what happens next, even with no action attached.</p>
+<p>It is the only one of the three shown on a walking humanoid. On the G1, a smaller version writes about 1.6 seconds of SONIC tokens roughly once a second, and SONIC does the rest. <span class="t">Paper</span> NVIDIA's page lists the code for December. The repository I read, dated 8 December, still calls N2 unreleased.</p></div>
+<div class="s" data-k="g3"><h3>Ora: one stream for words and motion</h3>
+<p><a href="https://github.com/amazon-far/Ora">Ora</a> has no separate action part. Movement is written as tokens in the same stream as words. At each step, the model's first token decides: <b>think, act, or stop</b>.</p>
+<p>Five tokens cover five steps for both arms, about a sixth of a second. <a href="https://physicalfleet.io/physical-ai-models/amazon-far-ora">(Third-party summary)</a> It keeps up to a million tokens of history, so it can remember several minutes. Weights are open. The technical report is not out, and the tests used fixed two-arm stations.</p></div>
+<div class="s" data-k="g4"><h3>The number to watch</h3>
+<p>Physical Intelligence measures the <b>task horizon</b>: how long a task can be, in skilled-human time, before expected progress drops to half.</p>
+<div class="bars"><div><span>π0.5</span><i style="width:1.9%"></i><b>8 s</b></div><div><span>Fable 5.2, general</span><i style="width:4.8%;--c:var(--red)"></i><b>20 s</b></div><div><span>GPT-6.2 Astra, general</span><i style="width:7.7%;--c:var(--red)"></i><b>32 s</b></div><div><span>π0.7, April</span><i style="width:9.4%"></i><b>39 s</b></div><div><span>π1, December</span><i style="width:100%"></i><b>413 s</b></div></div>
+<p><span class="t">Company</span> Look at Astra. A general model with <b>no robot training</b> landed close to the company's own best model from eight months earlier. Then π1 moved ten times further. So agents are improving for free, and trained policies are still far ahead where it counts. The agents' runs also took about five times longer.</p>
+<p>This is one company's test, on its own tasks, and not on humanoids.</p></div>
+<div class="s" data-k="g5"><h3>What is converging, and what is not</h3>
+<dl><div><dt>Agreed</dt><dd>Thinking and acting run at separate speeds, even inside one model</dd></div><div><dt>Agreed</dt><dd>Imitate first, then improve with rewards</dd></div><div><dt>Agreed</dt><dd>Longer memory. One picture at a time is ending</dd></div><div><dt>Open</dt><dd>Does predicting video beat putting actions in pretraining?</dd></div><div><dt>Open</dt><dd>Do agents get absorbed into the model, or stay outside as the manager?</dd></div><div><dt>Untouched</dt><dd>Balance. Nobody here has replaced the separate body controller</dd></div></dl>
+<p>My prediction: the agent and the policy merge for one robot. <span class="t i">Inferred</span> <b>Across two robots that is much harder</b>, because each sees only its own side and messages arrive late. The harness between robots then becomes the interesting part, and it is the part I care about most.</p></div>
+</section>
+<section id="code" data-k="end"><h2><i>10</i>Read the code</h2>
+<p>Six files, in this order. Together they take you from a sentence to a motor.</p>
+<dl style="margin-top:18px">
+<div><dt><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/vlm/agent_prompt.md">agent_prompt.md</a></dt><dd>What Astra is told each turn. One page long</dd></div>
+<div><dt><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/skills/contract.py">contract.py</a></dt><dd>What a skill must promise</dd></div>
+<div><dt><a href="https://github.com/Stanford-TML/homebody/blob/main/src/homebody/skills/pick.py">pick.py</a></dt><dd>From a click to a held object</dd></div>
+<div><dt><a href="https://github.com/NVIDIA/Isaac-GR00T/blob/main/gr00t/configs/data/embodiment_configs.py">embodiment_configs.py</a></dt><dd>The exact inputs and outputs of a VLA</dd></div>
+<div><dt><a href="https://github.com/NVlabs/GR00T-WholeBodyControl/blob/main/gear_sonic/scripts/run_vla_inference.py">run_vla_inference.py</a></dt><dd>How tokens travel from the policy to the body</dd></div>
+<div><dt><a href="https://github.com/NVlabs/GR00T-WholeBodyControl/blob/main/docs/source/references/observation_config.md">observation_config.md</a></dt><dd>Everything the body can sense</dd></div></dl>
+<p>A good first exercise needs no robot. HomeBody's simulation runs on a laptop. Move an object after the scan with <code>--place-object</code>, and watch what the agent does when its memory is wrong.</p>
+<h3 style="margin-top:44px">Questions</h3><style>details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 34px 14px 0;font-weight:600;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:6px;top:10px;font:400 22px var(--serif);color:var(--mute)}details[open] summary::after{content:"−"}</style>
+<details open><summary>If agents improve for free, why train a VLA?</summary><p>For contact. In <a href="https://snu-pi.github.io/HumanoidToolBench/">HumanoidToolBench</a>, agents picked the right tool almost every time and finished 1 of 216 harder tasks. Knowing what to do and feeling how to do it are different skills.</p></details>
+<details><summary>Is an affordance just a grasp point?</summary><p>No. A grasp point answers only "where". A useful affordance also says how to approach, and whether this hand and arm can do it.</p></details>
+<details><summary>Can I trust these numbers?</summary><p>Compare only within one source. The π1, GR00T 2, SuperSONIC and Ora results are the makers' own.</p></details>
+<h3 style="margin-top:44px">More to read</h3>
+<dl style="margin-top:10px">
+<div><dt><a href="https://kairunwen.github.io/Awesome-Robot-Use-Agent/">Awesome Robot Use Agent</a></dt><dd>A large, current list of harnesses</dd></div>
+<div><dt><a href="https://arxiv.org/abs/2611.39655">EmbodiedBrain</a></dt><dd>Astra on a G1, navigating by pointing at a top-down map</dd></div>
+<div><dt><a href="https://arxiv.org/abs/2606.06155">AffordanceVLA</a></dt><dd>Affordances predicted inside a VLA</dd></div>
+<div><dt><a href="https://arxiv.org/abs/2511.13710">From Power to Precision</a></dt><dd>Reshaping multi-finger hands so they can pinch</dd></div>
+<div><dt><a href="https://arxiv.org/abs/2603.08988">Inspire hand study</a></dt><dd>Measures how badly a popular hand can overshoot its force limit</dd></div>
+<div><dt><a href="https://huggingface.co/datasets/bones-studio/seed">BONES-SEED</a></dt><dd>Open human motion, already fitted to the G1</dd></div></dl>
+<p style="margin-top:30px;font-size:15px;color:var(--mute)">Code read from repositories dated 2 November to 22 December 2026. Excerpts are shortened; follow the links for the originals. Robot images rendered from the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1">MuJoCo Menagerie G1</a>. Meshes © Unitree Robotics, BSD-3-Clause. <a href="/assets/g1/g1-model-license.txt">Licence</a></p><div style="height:120px"></div><div class="series"><a href="/blog/command-a-humanoid/"><small>Previous</small>How to command a humanoid</a><a href="/blog/feel-the-numbers/"><small>Next</small>Feel the numbers</a></div></section></main></div>
+<script src="stage.js?v=ccb97e9f"></script><script src="page.js?v=6deb856c"></script></body></html>

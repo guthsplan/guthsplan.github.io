@@ -12,6 +12,7 @@ built files at the repo root as-is (`.nojekyll`).
 | Intro paragraph | `content/intro.md` |
 | Links (GitHub, LinkedIn, X, CV) | `content/site.json` |
 | Blog posts | `content/posts/YYYY-MM-DD-slug.md` (front matter: `title`, `date`, `summary`, `tags`) |
+| Interactive posts | page and scripts in `content/interactive/<name>/`, plus a post file with `interactive: <name>` (optional `series`) |
 | Publications | `content/publications.json` |
 | News | `content/news.json` |
 | Misc page | `content/misc.md` |

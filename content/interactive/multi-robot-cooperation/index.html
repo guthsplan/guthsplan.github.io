@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-robot cooperation map · Hyungu Kim</title>
+<!-- site:head -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#141713);--pane:light-dark(#f0f3eb,#1b1f1a);--ink:light-dark(#20241f,#e8ebe3);--mute:light-dark(#5c6459,#a3ab9e);--line:light-dark(#dbe0d5,#32382f);--acc:light-dark(#3f6d50,#8cc49c);--red:light-dark(#b8361f,#f0826e);--amb:light-dark(#a86a00,#e8b04a);--blu:light-dark(#2f64a8,#8db6ea);--serif:Newsreader,"Iowan Old Style",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.68 "Instrument Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}h1,h2,h3{font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#view{position:sticky;top:0;height:100vh;height:100dvh;background:var(--pane);overflow:hidden;order:2}
+#wires,#scene{position:absolute;inset:0;width:100%;height:100%}#wires{pointer-events:none}
+#wires path{fill:none;stroke-width:2;stroke:var(--k)}#wires path.off{opacity:.22}#wires .tr{stroke-dasharray:6 6}#wires circle{fill:var(--k)}
+.n{position:absolute;left:0;top:0;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.28;text-align:center;cursor:pointer;transition:opacity .45s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;justify-content:center}
+.n b{font-weight:600}.n small{color:var(--mute);font-size:13px}.n.hot{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}.n.new{background:var(--acc);border-color:var(--acc);color:var(--bg)}.n.new small{color:inherit;opacity:.85}.n.dim{opacity:.4}.n.gone{opacity:0;pointer-events:none}
+#cap{position:absolute;left:14px;right:14px;top:12px;display:flex;gap:12px;align-items:center;min-height:52px}
+#cap p{margin:0;flex:1;font:500 19px/1.25 var(--serif)}#cap small{display:block;font:14px/1.3 "Instrument Sans",sans-serif;color:var(--mute)}
+.bt{min-height:44px;min-width:44px;padding:0 13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:14px}.bt[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#key{position:absolute;left:14px;bottom:10px;right:14px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}#key i{display:inline-block;width:20px;border-top:3px solid var(--k);margin-right:6px;vertical-align:middle}#key .tr{border-top-style:dashed}
+main{padding:0 clamp(18px,4vw,64px);max-width:680px;width:100%;justify-self:end}
+header{padding:26px 0 0;display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
+h1{font:400 clamp(38px,4.4vw,56px)/1.05 var(--serif);letter-spacing:-.025em;margin:clamp(36px,9vh,96px) 0 20px}
+.lede{font-size:18.5px;line-height:1.6;color:var(--mute);margin:0 0 24px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:28px 0 0;padding:14px 0;border-block:1px solid var(--line);font-size:15px}nav a{text-decoration:none;padding:9px 0;color:var(--mute)}nav a:hover{color:var(--ink)}
+.note{border-left:3px solid var(--acc);padding:2px 0 2px 18px;color:var(--mute);font-size:15px;margin:22px 0}.note b{color:var(--ink);font-weight:600}
+h2{font:400 clamp(30px,3vw,38px)/1.12 var(--serif);letter-spacing:-.018em;margin:0 0 18px}h2 i{font:400 15px var(--serif);color:var(--mute);margin-right:12px;vertical-align:.5em}
+h3{font:500 25px/1.2 var(--serif);margin:0 0 12px}
+section{padding:clamp(70px,13vh,130px) 0 0}.s{padding:clamp(56px,14vh,140px) 0}.s.f{padding-top:0}p{margin:0 0 16px}
+dl{margin:18px 0 0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}dt{font-weight:600}dd{margin:0}dl+p{margin-top:18px}
+.t{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--mute);white-space:nowrap}.t.i{border-style:dashed;color:var(--red)}
+blockquote{margin:30px 0;font:400 25px/1.32 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.lab{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:20px 0;font-size:15px}.lab label.r{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.6em;gap:12px;align-items:center}.lab output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.lab p{margin:10px 0 0;line-height:1.5}input[type=range]{accent-color:var(--acc);height:44px;width:100%}.row{display:flex;flex-wrap:wrap;gap:8px}
+.bars{margin:20px 0;font-size:15px}.bars div{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 4em;gap:12px;align-items:center;padding:5px 0}.bars i{height:14px;border-radius:2px;background:var(--c,var(--acc))}.bars b{font-weight:600;text-align:right}
+@media(max-width:900px){.wrap{display:block}#view{height:52vh;height:52svh;z-index:3;border-bottom:1px solid var(--line)}main{margin:auto}html{scroll-padding-top:calc(52svh + 16px)}h1{margin-top:28px}.s{padding:44px 0 110px}
+.n{padding:3px 6px;font-size:13px;line-height:1.15;border-radius:6px}.n small,#cap small,#key{display:none}#cap{top:6px;left:8px;right:8px;gap:8px;min-height:44px}#cap p{font-size:16px}#cap .bt{padding:0 9px}}
+@media(max-width:430px){dl div{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr}}
+</style>
+<!-- site:bar -->
+<div class="wrap">
+<aside id="view" aria-label="Animated diagram of two robots carrying a table"><svg id="scene" aria-hidden="true"></svg><svg id="wires" aria-hidden="true"></svg><div id="nodes"></div>
+<div id="cap"><p aria-live="off"><span id="ct"></span><small id="cs"></small></p><button class="bt" id="tt" hidden>Training</button><button class="bt" id="pp">Pause</button><button class="bt" id="nx" aria-label="Next stage">Next</button></div>
+<div id="key"><span style="--k:var(--acc)"><i></i>signal</span><span style="--k:var(--red)"><i></i>force</span><span style="--k:var(--amb)"><i></i>shared between robots</span><span style="--k:var(--blu)"><i class="tr"></i>training only</span></div></aside>
+<main>
+<header><!-- site:part --></header>
+<div data-k="hero">
+<h1>Multi-robot cooperation: where every method fits</h1>
+<p class="lede">Every method for making robots work together answers one question: how does one robot learn what the other is doing? This page puts the main answers on one diagram, then uses it to find an open problem.</p>
+<p>Scroll, and the diagram rearranges to match the text. Signals move in the order the method runs. Click any box to learn what it does. Press Next to step through a pipeline yourself.</p>
+<p class="note"><b>How to read the tags.</b> <span class="t">Paper</span> reported by the paper linked beside it. <span class="t">Guide</span> from my own study notes. <span class="t">Computed</span> arithmetic you can repeat. <span class="t i">Inferred</span> my reasoning, not a published result.</p>
+<nav aria-label="Contents"><a href="#one">1. From one robot to two</a><a href="#channels">2. Five ways to know a partner</a><a href="#data">3. Where team data comes from</a><a href="#methods">4. Eight methods, one diagram</a><a href="#table">5. Side by side</a><a href="#breaks">6. Where it breaks</a><a href="#work">7. Where to work</a><a href="#qa">8. Questions and sources</a></nav></div>
+
+<section id="one"><h2><i>1</i>From one robot to two</h2>
+<div class="s f" data-k="solo"><h3>One robot is already a stack</h3>
+<p>A humanoid runs three loops at different speeds. A <b>planner</b> turns images and words into intent, a few times a second. A <b>body controller</b> turns intent into 29 joint targets, about 50 times a second. <b>Motors</b> turn targets into force, faster still.</p>
+<p>The rule to remember: each layer sees only what the layer above sends it. If the message leaves something out, the layer below cannot do it.</p></div>
+<div class="s" data-k="pair"><h3>Two robots are two stacks</h3>
+<p>Place a second robot beside the first. Nothing connects them yet. If they work on separate objects, this is <b>parallel work</b>, and the only problem is who does what.</p>
+<p>The words cooperation, coordination and collaboration are used loosely in papers. A sharper question is how tightly the bodies are coupled:</p>
+<dl><div><dt>Parallel</dt><dd>Separate objects. A mistake by one costs time.</dd></div><div><dt>Sequential</dt><dd>A handover. One must finish before the other starts.</dd></div><div><dt>Coupled</dt><dd>One object, held by both. A mistake by one moves the other.</dd></div></dl></div>
+<div class="s" data-k="couple"><h3>The table joins them into one machine</h3>
+<p>Now both robots hold the same table. When A lifts, the table pushes on B. B reacts, and that pushes back on A. <b>The loop closes through the object, even with no network between them.</b></p>
+<p>This is why coupled tasks differ in kind, not degree. Each robot's physics now includes the other robot's decisions. A controller that was stable alone may not be stable here.</p>
+<blockquote>Two robots holding one table are never truly out of contact. The question is whether they are listening.</blockquote></div></section>
+
+<section id="channels"><h2><i>2</i>Five ways to know a partner</h2>
+<div class="s f" data-k="channels"><p>Between the two stacks there are only a few places to put a wire. Choose one and watch where it connects.</p>
+<div class="row" id="chs"></div><p id="chx" style="margin-top:16px;min-height:7em"></p>
+<p>The channels differ in speed. Force arrives at once but says little. A message can say anything but arrives late. Sight sits between. <b>A good team uses fast channels for reacting and slow ones for agreeing.</b> <span class="t i">Inferred</span></p>
+<p class="note"><b>Beware the word "decentralized".</b> It can mean no messages, no view of the partner, no shared clock, or no shared weights. These are four separate claims. Ask which one a paper makes.</p></div></section>
+
+<section id="data"><h2><i>3</i>Where team data comes from</h2>
+<div class="s f" data-k="data"><p>Two-robot demonstrations are rare, so CoMic-Bench manufactures them. It starts from motion of two people carrying something, reshapes it for robots, then asks a physics simulator whether the robots could really do it. <a href="https://lunarlab-gatech.github.io/CoMic-Bench/">Paper</a></p>
+<p>The filter is the clever part. A learned tracker called <b>CoMimic</b> performs each motion in simulation with full knowledge of everything. Only the runs that succeed become demonstrations: 6,312 clips. <span class="t">Guide</span></p>
+<p>Keep three names apart. <b>CoMimic</b> makes the data. <b>CoMic-Bench</b> is the test. <b>CoLift</b> is the policy being tested.</p>
+<p class="note"><b>What this data cannot teach.</b> Every clip shows two partners who succeeded together. A partner who is late, weak or confused was filtered out. <span class="t i">Inferred</span></p></div></section>
+
+<section id="methods"><h2><i>4</i>Eight methods, one diagram</h2>
+<p>The same two stacks, eight times. Watch what moves into the middle column, because that is what the robots share. The order runs from most shared to least.</p>
+<div class="s" data-k="mawam"><h3>MAWAM: one brain imagines for both</h3>
+<p>Both robots send their cameras to a single model. It first predicts a future video of the whole team, then reads each robot's actions out of that prediction. The authors call it imagine together, then act. <a href="https://arxiv.org/abs/2611.29501">Paper</a></p>
+<p>It reached 82.7% joint success on seven arm tasks, 30.7 points above its strongest baseline. <span class="t">Paper</span> Sharing one brain removes the coordination problem by removing the second mind.</p>
+<p><b>The price:</b> about five billion parameters, every camera in one place, and a link that must not drop. The input also grows with every robot added.</p></div>
+<div class="s" data-k="ltom"><h3>LatentToM: agree on what the scene is</h3>
+<p>Each arm keeps its own policy but both see one fixed camera. Training splits each arm's features into a private part and a <b>consensus</b> part, and pulls the two consensus parts together. Each arm also learns to guess the other's private part. <a href="https://arxiv.org/abs/2505.09144">Paper</a></p>
+<p>On a pouring task it fully succeeded in 13 of 15 trials. The simple decentralized version managed 7, and one central policy managed all 15. <span class="t">Paper</span></p>
+<p><b>The price:</b> a camera bolted to the room. Move the robots elsewhere and the shared view is gone.</p></div>
+<div class="s" data-k="heave"><h3>Heave-Ho: the leader calls out loud</h3>
+<p>One robot's planner picks a team skill such as "lift", and <b>says it aloud</b>. The others hear it. Everyone starts on the next tick of a coarse clock, chosen wide enough to absorb the delay of sound. A frozen motion tracker, SONIC, plus a small learned correction then does the work. <a href="https://arxiv.org/abs/2611.22275">Paper</a></p>
+<p>It succeeded in 92 of 100 real trials, with teams of robots and people. Switch the diagram to Training and a central critic appears that sees everyone. It is thrown away afterward. <span class="t">Paper</span></p>
+<p>The ablation is the lesson. SONIC alone scored 0.22%: it follows the motion but applies no force to the object. The correction alone scored 16.78%. Together, 94.41%. <span class="t">Paper</span></p>
+<p><b>The price:</b> robots agree when to start, then follow fixed skills. Nothing in the message says "you are pulling too hard".</p></div>
+<div class="s" data-k="dec"><h3>decMHT: follow the object, not the partner</h3>
+<p>An outside planner says how the object should move. Each robot converts that into a command for its own grip point and ignores everyone else. If all of them follow the object, they agree by construction. <a href="https://arxiv.org/abs/2609.17824">Paper</a></p>
+<p>Trained with at most two robots, it ran with one to ten in simulation without retraining, with pickup success above 97% on a box. <span class="t">Paper</span></p>
+<p><b>The price:</b> somebody must supply the plan and track the object. On hardware that was motion capture. All robots are also assumed to play the same role.</p></div>
+<div class="s" data-k="chorus"><h3>CHORUS and MIMIC-D: copies that never talk</h3>
+<p>Train on team demonstrations, then give each robot its own copy and its own camera. No messages at all. CHORUS adapts one pretrained model, π0.5, and tells each copy which robot it is. <a href="https://arxiv.org/abs/2606.12352">CHORUS</a> · <a href="https://arxiv.org/abs/2509.14159">MIMIC-D</a></p>
+<p>It works well when partners can wait for each other: 90% on a three-robot task. <span class="t">Paper</span> It struggles when they cannot. The authors rule out tasks that need exact synchrony, and Heave-Ho found CHORUS failing most of its tasks because robots <b>started skills at different times</b>.</p>
+<p>MIMIC-D names a second weakness. In a symmetric scene, two copies can each pick a valid plan, and the plans clash. Think of two people stepping the same way in a corridor.</p></div>
+<div class="s" data-k="cola"><h3>COLA: feel the partner through the arms</h3>
+<p>COLA has no camera, no force sensor and no messages. It feels. Recall that a robot joint acts like a spring pulled toward its target. If a partner pushes, the joint sits away from its target, and <b>that gap is a force reading</b>. <a href="https://arxiv.org/abs/2510.14293">Paper</a></p>
+<p>Training uses a teacher that knows the object's true motion. The student sees only its own joints and learns to give the same answers. People who carried objects with it rated it 3.96 out of 5, against 2.96 for the locomotion baseline. <span class="t">Paper</span></p>
+<p><b>The price:</b> touch only reports the present. By the time you feel your partner stop, they have stopped.</p></div>
+<div class="s" data-k="colift"><h3>CoLift: each robot plans the object's path</h3>
+<p>Each robot runs its own GR00T model on its own head camera. The output is not a body motion. It is <b>where the object should go</b> for the next three seconds, where to hold it, and when to lift. A body controller then works out all the joints. <a href="https://lunarlab-gatech.github.io/CoMic-Bench/">Paper</a></p>
+<p>There are no messages, but look at what remains: a clock that both start together, and a camera estimate of where the partner is. In training, plans are randomly delayed by up to half a second, so the policy tolerates a late partner. <span class="t">Paper</span></p>
+<p><b>The price:</b> the two plans are made separately. Nothing checks that they agree.</p></div>
+<div class="s" data-k="mabptt"><h3>MA-BPTT: send the blame through physics</h3>
+<p>This one changes training, not running. When a team fails, who was at fault? Ordinary reinforcement learning gives everyone the same score. MA-BPTT learns a model of one robot's physics, copies it for each teammate, and <b>differentiates through the whole imagined team</b>. Each robot learns exactly how its action changed the result. <a href="https://arxiv.org/abs/2612.29267">Paper</a></p>
+<p>Thirty robots crossed paths with thirty others through a narrow gap in 73% of tests. The standard method, MAPPO, managed 0%. Each run used one desktop GPU. <span class="t">Paper</span></p>
+<p><b>What is untested:</b> those tasks are formation, crowds and football. The robots touch each other, but no shared object is carried.</p></div></section>
+
+<section id="table"><h2><i>5</i>Side by side</h2>
+<div class="s f" data-k="table"><p>What each method relies on <b>while running</b>. Click a name to load its diagram.</p>
+<style>.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;line-height:1.3;width:100%}th{font-weight:600;padding:8px 6px;border-bottom:1px solid var(--ink);vertical-align:bottom;text-align:center}td{border-bottom:1px solid var(--line);padding:0 6px;text-align:center;height:46px}th:first-child,td:first-child{text-align:left;padding-left:0}td button{min-height:44px;background:none;border:0;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;cursor:pointer}td i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--acc)}td i.y{background:var(--acc)}td:not(:first-child):empty::before{content:"·";color:var(--mute)}</style>
+<div class="scroll"><table><thead><tr><th>Method</th><th>One brain</th><th>Message</th><th>Shared view or plan</th><th>Sees partner</th><th>Feels partner</th><th>Shared clock</th></tr></thead><tbody id="mx"></tbody></table></div>
+<p style="margin-top:14px;font-size:15px;color:var(--mute)">Filled: the method depends on it. Ring: available, but not what the paper studies. My reading of the papers. <span class="t i">Inferred</span></p>
+<p>Look along the rows for "sees" and "feels" together. No method here fills both. People carrying a sofa use both at once: they watch to anticipate and feel to correct.</p></div></section>
+
+<section id="breaks"><h2><i>6</i>Where it breaks</h2>
+<div class="s f" data-k="plan"><h3>Evidence 1: the plan loses more than the body</h3>
+<p>CoMic-Bench ran one controller with two sources of plan. Success at placing the object:</p>
+<div class="bars"><div><span>Recorded object plan</span><i style="width:73.7%"></i><b>73.7%</b></div><div><span>Plan predicted from camera</span><i style="width:34.5%;--c:var(--red)"></i><b>34.5%</b></div></div>
+<p>So with a good plan the body mostly copes. <span class="t">Paper</span> The paper did not test which part of the plan fails: the path, the grip, or the timing. It reports no ablation of partner pose, clock or delay either. <b>That gap is an opening.</b></p></div>
+<div class="s" data-k="hub"><h3>Evidence 2: teamwork phases are the weak phases</h3>
+<p>CoHuB tested eight policies on eight two-humanoid tasks. Average success:</p>
+<div class="bars" id="hub"></div>
+<p>Across all policy families, the phases that need cooperation scored lower than those that do not. In carrying tasks, Fast-WAM kept its grip but the two robots <b>moved inconsistently</b>. <a href="https://arxiv.org/abs/2609.34782">Paper</a></p>
+<p class="note"><b>Caution.</b> Each policy was trained with one random seed, and the paper's text and table disagree on which average is highest. Phases may also differ in plain difficulty. Treat this as a hint, not proof.</p></div>
+<div class="s" data-k="late"><h3>Evidence 3: being late is expensive</h3>
+<p>Make B start late and watch the table. This is only geometry: a 1.2 m table, lifted at constant speed.</p>
+<div class="lab"><label class="r" for="dl">B is late by<input type="range" id="dl" min="0" max="1" step=".05" value=".5"><output id="dlo"></output></label><label class="r" for="sp">Lift speed<input type="range" id="sp" min=".1" max=".5" step=".05" value=".3"><output id="spo"></output></label>
+<div class="row"><button class="bt" id="aw" aria-pressed="false">A notices and waits</button></div><p id="lt"></p></div>
+<p>Neither robot tracks badly here. Each follows its own plan perfectly, and the table still tips. <b>A timing error looks like a physics failure from the outside.</b></p>
+<p>With the button on, A stops after 0.2 seconds of feeling no help, then continues once B catches up. No message is needed. It only has to notice.</p></div></section>
+
+<section id="work"><h2><i>7</i>Where to work</h2>
+<div class="s f" data-k="crowd"><h3>The crowded parts and the empty part</h3>
+<dl><div><dt>Crowded</dt><dd>Tracking whole-body motion with one robot. Fine-tuning a larger VLA on team data. Feeding every camera to one model.</dd></div>
+<div><dt>Needs scale</dt><dd>New two-humanoid benchmarks and datasets. Three appeared within months: CoHuB, HH-Bench, CoMic-Bench.</dd></div>
+<div><dt>Open</dt><dd>What a robot should believe about its partner <b>during contact</b>, and how it should change its own plan because of it.</dd></div></dl>
+<p>This sorting is my judgment from the papers above. <span class="t i">Inferred</span> The open part sits exactly between the planner and the body. The planner is too slow to react to a partner. The body reacts quickly, but does not know that a partner exists.</p></div>
+<div class="s" data-k="idea"><h3>My recommendation: a partner state</h3>
+<p>Add one small module to each robot. It answers three questions about the other robot, many times a second: <b>How far along is it? How much is it carrying? What will it do next?</b> The answer adjusts the plan's timing before the body executes it.</p>
+<p>It has two inputs that each robot already owns. The camera sees what the partner is about to do. The joint error feels what the partner is doing now.</p>
+<p class="note"><b>Hypothesis.</b> In shared-object tasks, most coordination failure is timing error between partners. A robot can recover that timing from its own camera and its own joints, without a message.</p>
+<p>It is a good claim because it can be wrong. Two papers sit close, and both leave this part open:</p>
+<dl><div><dt><a href="https://arxiv.org/abs/2610.02170">Watch, Infer, Coordinate</a></dt><dd>Infers a partner's physical limits, then plans around them. Simulated arms only. Assumes everything is visible and the dynamics are known.</dd></div>
+<div><dt><a href="https://arxiv.org/abs/2607.04972">HOLA</a></dt><dd>Works with unseen partners, on drones and four-legged robots chasing targets. No shared object is held.</dd></div></dl></div>
+<div class="s" data-k="test"><h3>Four experiments, cheapest first</h3>
+<p>Each one can end the project. That is the point: a week spent on test 1 can save a year.</p>
+<style>ol.x{list-style:none;padding:0;margin:20px 0;counter-reset:x}ol.x li{border-top:1px solid var(--line);padding:16px 0;font-size:15.5px;line-height:1.55}ol.x b.h{display:block;font:500 20px/1.3 var(--serif);margin-bottom:4px}ol.x em{font-style:normal;color:var(--red);font-weight:600}</style>
+<ol class="x"><li><b class="h">Test 1. Delay one robot</b>Replay plans that work. Delay B by 0 to 1 second. No learning is needed. Plot success against delay. CoLift was trained to tolerate 0.5 seconds, so go past that. <em>Stop if</em> the curve is flat: timing is not the bottleneck.</li>
+<li><b class="h">Test 2. Hand over the truth</b>Give each robot perfect partner information, in steps: nothing, current pose, then the true next second. <em>Stop if</em> the truth does not help. A prediction can never beat the truth.</li>
+<li><b class="h">Test 3. Replace truth with an estimate</b>Predict the same quantity from camera only, joint error only, then both. This shows what sight and touch each contribute. <em>Rethink if</em> both together do no better than one.</li>
+<li><b class="h">Test 4. Change the partner</b>Pair the robot with partners it never trained with: slower, weaker, delayed, a different body. Report the drop from the trained partner. This is the result people will remember.</li></ol>
+<p><b>Start on two arms or a scripted pair, not on a full VLA.</b> CoMic-Bench is the natural home for test 1, but its code and data are still marked "coming soon". Until then, use MuJoCo with an open tracker such as SONIC, or CoHuB if its carrying tasks run for you.</p>
+<p class="note"><b>Avoid the floor.</b> π0.5 averages 4.5% on CoHuB's two-robot tasks. An idea that doubles that is hard to see. ACT, at 27.9%, leaves room to measure. Even then, telling 28% from 43% takes about 155 trials per condition. <span class="t">Computed</span> Reusing the same starting states for both conditions lowers that.</p></div>
+<div class="s" data-k="later"><h3>What to leave for later</h3>
+<dl><div><dt>MA-BPTT</dt><dd>Use it to train the controller once tests 1 and 2 pass. It gives each robot blame for the shared table, which nobody has shown yet for carrying.</dd></div>
+<div><dt>One brain, many bodies</dt><dd>A strong upper bound and a fair baseline. As a main claim it competes with labs that have far more compute.</dd></div>
+<div><dt>Choosing the team's structure</dt><dd>Who leads, how many planners, who holds the door. A real question, but it needs partners that already work together.</dd></div></dl>
+<blockquote>First show that a robot can notice its partner. Then ask how the team should be organised.</blockquote></div></section>
+
+<section id="qa" data-k="end"><h2><i>8</i>Questions and sources</h2>
+<style>details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 34px 14px 0;font-weight:600;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:6px;top:10px;font:400 22px var(--serif);color:var(--mute)}details[open] summary::after{content:"−"}#src li{margin:0 0 9px;font-size:15px;line-height:1.5}#src{padding-left:18px}</style>
+<details open><summary>Why not just let the robots talk?</summary><p>Do, for choosing the task and saying "stop". But a message only helps once somebody knows there is a problem and has decided what to say. Force reaches the partner at once. Test a message as a baseline: if one start signal fixes everything, the problem was simpler than it looked.</p></details>
+<details><summary>Is two copies of one policy really multi-agent?</summary><p>Yes, if each copy decides from its own observations. Shared weights are a training choice. What matters is whether one copy can know something the other does not.</p></details>
+<details><summary>What if a bigger model solves this anyway?</summary><p>CoHuB's language-agent test is a useful warning both ways. GPT-6 Astra scored 70% on one pouring task and 0% on the other two-humanoid tasks except a second pouring task at 10%. The authors note its settings differ, so it is not a direct comparison. Tests 1 and 2 stay useful whichever model wins, because they measure the problem and not the model.</p></details>
+<details><summary>Which numbers here can be compared?</summary><p>Only those inside one paper. Tasks, robots and success rules differ. MAWAM's 82.7% on arms and CoLift's 34.5% on humanoids say nothing about each other.</p></details>
+<h3 style="margin-top:44px">Sources</h3>
+<ul id="src"><li><a href="https://lunarlab-gatech.github.io/CoMic-Bench/">CoMic-Bench and CoLift</a> · <a href="https://arxiv.org/abs/2609.34782">CoHuB</a> · <a href="https://arxiv.org/abs/2611.22275">Heave-Ho</a></li>
+<li><a href="https://arxiv.org/abs/2611.29501">MAWAM</a> · <a href="https://arxiv.org/abs/2606.12352">CHORUS</a> · <a href="https://arxiv.org/abs/2509.14159">MIMIC-D</a> · <a href="https://arxiv.org/abs/2505.09144">LatentToM</a></li>
+<li><a href="https://arxiv.org/abs/2609.17824">decMHT</a> · <a href="https://arxiv.org/abs/2510.14293">COLA</a> · <a href="https://arxiv.org/abs/2612.29267">MA-BPTT</a></li>
+<li><a href="https://arxiv.org/abs/2610.02170">Watch, Infer, Coordinate</a> · <a href="https://arxiv.org/abs/2607.04972">HOLA</a></li>
+<li>Humanoid Study Guide, December 2026: the map, the CoMic-Bench tables and the reading order this page condenses.</li>
+<li>Animation principles from Jia-Bin Huang's <a href="https://x.com/jbhuang0604/status/1397058827405742085">presentation tips</a>: reveal a figure step by step, point at what you mean, fade the rest.</li>
+<li>Robot images rendered from the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1">MuJoCo Menagerie G1</a>. Meshes © Unitree Robotics, BSD-3-Clause. <a href="/assets/g1/g1-model-license.txt">Licence</a></li></ul><div style="height:120px"></div><!-- site:series --></section>
+</main></div>
+<script src="stage.js"></script><script src="page.js"></script></body></html>

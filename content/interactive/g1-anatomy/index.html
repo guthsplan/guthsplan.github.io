@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G1 anatomy · Hyungu Kim</title>
+<!-- site:head -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#141713);--pane:light-dark(#f0f3eb,#1b1f1a);--ink:light-dark(#20241f,#e8ebe3);--mute:light-dark(#5c6459,#a3ab9e);--line:light-dark(#dbe0d5,#32382f);--acc:light-dark(#3f6d50,#8cc49c);--red:light-dark(#b8361f,#f0826e);--serif:Newsreader,"Iowan Old Style",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.68 "Instrument Sans","Noto Sans KR",system-ui,sans-serif}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}h1,h2,h3{font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#view{position:sticky;top:0;height:100vh;height:100dvh;background:var(--pane);overflow:hidden;order:2}
+#cv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#leads,#labs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.dim{opacity:.18}
+#leads polyline{fill:none;stroke:var(--ink);stroke-opacity:.45}#leads circle{fill:var(--acc)}
+#labs div{position:absolute;left:0;top:0;line-height:1.25;max-width:42%;width:max-content;font-size:14px;background:color-mix(in srgb,var(--pane) 78%,transparent);border-radius:4px}#labs b{font-weight:600;display:block}#labs span{color:var(--mute);font-size:13px}
+#tip{position:absolute;left:0;top:0;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 9px;border-radius:4px;pointer-events:none}
+#load{position:absolute;inset:auto 0 50% 0;text-align:center;color:var(--mute);font-size:14px;padding:0 20px}
+.tools{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.tools button{min-height:40px;padding:0 13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#layers{display:flex}#layers button{border-radius:0;margin-left:-1px}#layers button:first-child{border-radius:6px 0 0 6px}#layers button:last-child{border-radius:0 6px 6px 0}
+#layers button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}[data-mode=act] #layers{display:none}
+.tools label{display:flex;gap:8px;align-items:center}input[type=range]{accent-color:var(--acc);height:40px;width:100%}#ex{width:110px}
+#mo{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4}#mo button,#c-p{min-height:44px;min-width:72px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer;flex:none}#mo b{font:500 19px/1.2 var(--serif)}#mk,#ms{color:var(--mute)}#mo>div{background:color-mix(in srgb,var(--pane) 80%,transparent);border-radius:4px;padding:0 6px}#mo p{margin:1px 0 0;font-variant-numeric:tabular-nums}#c-p{margin:10px 0 0;padding:0 14px}.row.mv{margin:0 0 18px}.mv button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#card{position:absolute;left:14px;bottom:72px;width:min(330px,calc(100% - 28px));background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.5}
+#card h4{margin:0;font:500 19px/1.2 var(--serif);padding-right:36px}#c-k{color:var(--mute)}#card p{margin:6px 0 0}#c-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer}
+main{padding:0 clamp(18px,4vw,64px);max-width:680px;width:100%;justify-self:end}
+header{padding:26px 0 0;display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+h1{font:400 clamp(40px,4.6vw,58px)/1.04 var(--serif);letter-spacing:-.025em;margin:clamp(36px,9vh,96px) 0 20px}
+.lede{font-size:18.5px;line-height:1.6;color:var(--mute);margin:0 0 24px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:28px 0 0;padding:14px 0;border-block:1px solid var(--line);font-size:15px}nav a{text-decoration:none;padding:7px 0;color:var(--mute)}nav a:hover{color:var(--ink)}
+.note{border-left:3px solid var(--acc);padding:2px 0 2px 18px;color:var(--mute);font-size:15px;margin:22px 0}.note b{color:var(--ink);font-weight:600}
+h2{font:400 clamp(30px,3vw,38px)/1.12 var(--serif);letter-spacing:-.018em;margin:0 0 18px}h2 i{font:400 15px var(--serif);color:var(--mute);margin-right:12px;vertical-align:.5em}
+h3{font:500 25px/1.2 var(--serif);margin:0 0 12px}h3 small{font:400 15px "Noto Sans KR",sans-serif;color:var(--mute);margin-left:8px;white-space:nowrap}
+section{padding:clamp(70px,13vh,130px) 0 0}.s{padding:clamp(48px,11vh,110px) 0}p{margin:0 0 16px}
+dl{margin:18px 0 0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}dt{font-weight:600}dt span{display:block;font-weight:400;color:var(--mute);font-size:14px}dd{margin:0}
+.t{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--mute);white-space:nowrap}.t.i{border-style:dashed;color:var(--red)}
+blockquote{margin:30px 0;font:400 25px/1.32 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+@media(max-width:900px){.wrap{display:block}#view{height:46vh;height:46svh;z-index:3;border-bottom:1px solid var(--line)}main{margin:auto}html{scroll-padding-top:calc(46svh + 16px)}h1{margin-top:28px}.s{padding:44px 0 90px}
+#labs div{font-size:13px}#labs span,#ms{display:none}#mo{top:8px;left:8px}.tools{bottom:8px;left:8px;right:8px;gap:6px}.tools button{padding:0 10px}#card{bottom:56px;padding:10px 12px}.tools label span,#reset{display:none}#ex{width:70px}}
+@media(max-width:430px){dl div{grid-template-columns:1fr;gap:0}#zin,#zout{display:none}nav{grid-template-columns:1fr}}
+</style>
+<!-- site:bar -->
+<div class="wrap">
+<aside id="view" aria-label="Interactive 3D model of the Unitree G1">
+<canvas id="cv"></canvas><svg id="leads" aria-hidden="true"></svg><div id="labs"></div><div id="tip" hidden></div><div id="load" role="status">Loading the CAD model</div>
+<div id="mo" hidden><button id="mp">Pause</button><div><b id="mn"></b> <span id="mk"></span><p id="ma"></p><p id="ms"></p></div></div>
+<div id="card" hidden><button id="c-x" aria-label="Close">×</button><h4 id="c-n"></h4><span id="c-k"></span><p id="c-d"></p><button id="c-p">Play full range</button><label id="c-s">Move this joint<input type="range" id="c-r" step=".005"></label></div>
+<div class="tools"><div id="layers" role="group" aria-label="Layer"><button data-l="body" aria-pressed="true">Body</button><button data-l="motors">Motors</button><button data-l="senses">Senses</button><button data-l="power">Power</button></div>
+<label><span>Explode</span><input type="range" id="ex" min="0" max="100" value="0" aria-label="Explode"></label><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="reset">Reset</button></div>
+</aside>
+<main>
+<header><!-- site:part --></header>
+<div data-k="hero">
+<h1>G1 anatomy: from magnets to agents</h1>
+<p class="lede">A humanoid policy ends in 29 numbers. This is what happens to those numbers inside a Unitree G1, and why the metal underneath decides what a policy, a VLA or an agent can ask for.</p>
+<p>Scroll, and the model follows the text. Drag to turn it. Each body part plays its own motions, joint by joint; the orange ring marks the axis. Click any part for its name, mass and limits, then move it yourself.</p>
+<p class="note"><b>How to read the tags.</b> <span class="t">CAD</span> Unitree's published model. <span class="t">SDK</span> Unitree or controller source code. <span class="t">Teardown</span> said on camera by the Munro and Schaeffler engineers. <span class="t">Paper</span> a cited paper or project page. <span class="t i">Inferred</span> my reasoning, not published by Unitree.</p>
+<nav aria-label="Contents"><a href="#body">1. The body plan</a><a href="#regions">2. Head to foot</a><a href="#joint">3. Inside one joint</a><a href="#control">4. How a joint obeys</a><a href="#stack">5. From agent to ampere</a><a href="#split">6. Where to cut the body</a><a href="#qa">7. Questions</a><a href="#terms">8. Glossary</a></nav>
+</div>
+
+<section id="body"><h2><i>1</i>The body plan</h2>
+<div class="s" data-k="plan" style="padding-top:0"><h3>A tree of links, not a statue<small>링크와 관절</small></h3>
+<p>To a controller, the G1 is a <b>kinematic tree</b>: rigid <b>links</b> connected by <b>joints</b>, each joint turning about exactly one axis. The root is the pelvis. Nothing bolts the pelvis to the world, so it is called a <b>floating base</b>, and the robot can move it only by pushing on the ground.</p>
+<p>That one fact is why humanoids are hard. A factory arm has a motor for every direction it can move. The G1 has 29 body motors and six more degrees of freedom, the position and orientation of the pelvis, that no motor controls. Balance is the problem of steering those six through the feet.</p>
+<dl><div><dt>DoF<span>자유도</span></dt><dd>Degrees of freedom. 6 per leg, 3 in the waist, 7 per arm gives 29. Two 7-DoF hands make 43. <span class="t">CAD</span></dd></div>
+<div><dt>Roll, pitch, yaw<span>롤 · 피치 · 요</span></dt><dd>Rotation about the forward, sideways and vertical axes. A shoulder is three of these motors in a row.</dd></div>
+<div><dt>Link mass<span>링크 질량</span></dt><dd>34.4 kg in this model. The two legs are 42% of it. <span class="t">CAD</span></dd></div></dl></div>
+<div class="s" data-k="muscles"><h3>Four motor sizes make a load map<small>액추에이터 배치</small></h3>
+<div class="row mv" data-mv="body" role="group" aria-label="Play a motion"></div>
+<p>Switch off the skin and the motors appear, darker where they are stronger. Four gearmotor sizes cover the whole body. <span class="t">SDK</span> Unitree scales one design up and down instead of inventing a new one per joint.</p>
+<style>.bars{margin:20px 0;font-size:15px}.bars div{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 5em;gap:12px;align-items:center;padding:5px 0}.bars i{height:14px;border-radius:2px;background:var(--c,var(--acc))}.bars b{font-weight:600;text-align:right}.bars small{display:block;color:var(--mute);font-size:13.5px;line-height:1.35}</style>
+<div class="bars" id="mot"></div>
+<p>The gradient runs outward and it is deliberate. A kilogram at the foot has to be swung on every step, so it costs far more than a kilogram at the hip. Foot and ankle together are 0.68 kg of a 7.2 kg leg. <span class="t">CAD</span></p>
+<p class="note"><b>Names.</b> "7520" and "5020" come from controller code that models this robot. Unitree's newer table lists slightly different motors (7519, 5019, 6010, 5010) with different limits, so check which revision you have before copying a number. Motor positions drawn here are schematic. Walk, squat and reach are motions I drew to show which joints work together; no controller or physics is running.</p></div></section>
+
+<section id="regions"><h2><i>2</i>Head to foot</h2>
+<div class="s" data-k="head" style="padding-top:0"><h3>Head<small>머리</small></h3>
+<div class="row mv" data-mv="head" role="group" aria-label="Play a motion"></div>
+<p>The head carries two eyes that see differently. The <b>Livox MID-360 LiDAR</b> sweeps all the way round and returns sparse, accurate range: good for "where am I". The <b>RealSense D435i</b> looks forward and down with colour and depth: good for "what is in front of my hands".</p>
+<p>In the model the camera is pitched down 47.6°. <span class="t">CAD</span> It is aimed at a workspace, not at a face. A VLA trained on level, eye-height video meets a very different picture here. On the 29-DoF G1 the neck does not move either, so <b>looking somewhere means moving the waist</b>, which also moves the arms.</p></div>
+<div class="s" data-k="torso"><h3>Torso<small>몸통</small></h3>
+<p>At 7.8 kg the torso is the heaviest link. It holds the battery, the computers and an <b>IMU</b>, the inner ear that measures rotation rate and acceleration. There is a second IMU in the pelvis. <span class="t">CAD</span></p>
+<p>Two IMUs matter because the three waist joints sit between them. A policy that balances from the pelvis IMU and one that balances from the torso IMU are solving different problems, and mixing up the frames is a classic sim-to-real bug.</p>
+<dl><div><dt>Battery<span>배터리</span></dt><dd>9,000 mAh, 421 Wh, about two hours. <span class="t">Spec sheet</span> That averages near 210 W for everything: compute, sensors and 29 motors.</dd></div>
+<div><dt>Development computer<span>개발용 컴퓨터</span></dt><dd>Jetson Orin on the EDU version. Unitree's own motion controller runs on a separate onboard computer on the same network.</dd></div></dl></div>
+<div class="s" data-k="arm"><h3>Shoulder, elbow, wrist<small>어깨 · 팔꿈치 · 손목</small></h3>
+<div class="row mv" data-mv="arm" role="group" aria-label="Play a motion"></div>
+<p>Seven motors in a chain: three at the shoulder, one at the elbow, three at the wrist. Six numbers fix where a hand is and how it is turned, so seven joints leave one spare. That spare is <b>redundancy</b>: the elbow can swing while the hand stays still, to dodge a table edge or find a stronger posture.</p>
+<p>Look at how the parts are held. The shoulder uses a <b>yoke</b>, gripping the actuator from both sides. The elbow is a <b>cantilever</b>, held on one side only. <span class="t">Teardown</span> The yoke spreads the bending load at the cost of weight, so it appears where the lever arm is longest.</p>
+<p>The last two wrist joints are rated at 5 N·m. <span class="t">CAD</span> Hold one kilogram 25 cm beyond the wrist and half of that is gone. In tasks with tools, the wrist usually gives out before the policy does.</p></div>
+<div class="s" data-k="hand"><h3>Dex3-1 hand<small>손</small></h3>
+<div class="row mv" data-mv="hand" role="group" aria-label="Play a motion"></div>
+<p>Three fingers, seven motors: three in the thumb, two in each finger. <span class="t">CAD</span> The hand is optional and speaks on its own channel, separate from the body. <span class="t">SDK</span> To the whole-body controller it is mostly a mass at the end of the arm; to the manipulation policy it is the whole point.</p>
+<p>That split is worth noticing. The body controller decides where the hand is, the hand controller decides how it grips, and neither is told directly how hard the object pushes back.</p></div>
+<div class="s" data-k="waist"><h3>Waist and pelvis<small>허리 · 골반</small></h3>
+<div class="row mv" data-mv="waist" role="group" aria-label="Play a motion"></div>
+<p>The waist yaws ±150° but rolls and pitches only ±30°. <span class="t">CAD</span> Yaw has its own hip-class motor. Roll and pitch share a linked pair of smaller ones, the same trick you will meet at the ankle.</p>
+<p>Some G1s ship with roll and pitch mechanically locked. Same shell, same name, two fewer joints, and a 29-DoF policy will not transfer. The robot reports which one it is in a field called <code>mode_machine</code>. <span class="t">SDK</span></p></div>
+<div class="s" data-k="hip"><h3>Hip<small>고관절</small></h3>
+<div class="row mv" data-mv="hip" role="group" aria-label="Play a motion"></div>
+<p>Pitch swings the leg, roll moves it sideways, yaw turns the toes. Your hip does this with one ball joint. The robot needs three motors, and three motors cannot sit in the same place, so the axes are offset and the hip becomes a stack.</p>
+<p><b>Hip roll gets the large 139 N·m gearing and hip pitch the faster 88 N·m gearing.</b> <span class="t">CAD</span> Standing on one leg, the pelvis hangs off to the side of the foot, and roll must hold it up. Swinging a leg forward needs speed instead. The gearing tells you what the designers thought each joint was for.</p></div>
+<div class="s" data-k="knee"><h3>Knee<small>무릎</small></h3>
+<div class="row mv" data-mv="knee" role="group" aria-label="Play a motion"></div>
+<p>The knee has the highest duty in the body, and its real limit is heat. Motor torque is proportional to current, and copper loss is proportional to current squared. So <b>twice the torque makes four times the heat</b>, even when nothing moves. A held squat does zero mechanical work and can still cook the motor.</p>
+<p>That explains a part borrowed from laptops. A <b>heat pipe</b> lies against the knee motor: fluid boils at the hot end, condenses at the cool end, and moves the heat into the aluminium leg. The hip pitch motors get small blower fans, which is the sound you hear near the robot. <span class="t">Teardown</span></p>
+<p class="note"><b>For policy people.</b> Peak torque is what you clip in simulation. Continuous torque, set by heat, is what decides whether the demo still works in minute ten. The robot reports motor temperature; few policies look at it.</p></div>
+<div class="s" data-k="ankle"><h3>Ankle and foot<small>발목 · 발</small></h3>
+<div class="row mv" data-mv="ankle" role="group" aria-label="Play a motion"></div>
+<p>There is no motor in the ankle. Two sit up in the calf and push the foot through two <b>tie rods</b>. Try it:</p>
+<style>.lab{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:20px 0;font-size:15px}.lab label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.6em;gap:12px;align-items:center}.lab output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.lab p{margin:10px 0 0;line-height:1.5}.rods{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:12px 0 0}.rods div{height:74px;border-block:1px solid var(--line);position:relative}.rods i{position:absolute;left:50%;width:12px;margin-left:-6px;top:15px;height:44px;border-radius:6px;background:var(--acc)}.rods span{position:absolute;left:0;top:4px;color:var(--mute)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.row button,.lab .chk{min-height:44px;padding:0 13px;background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer}.row button:hover{border-color:var(--acc)}.lab .chk{display:inline-flex;gap:8px;grid-template-columns:none}</style>
+<div class="lab"><label for="ap">Pitch<input type="range" id="ap" min="-50" max="30" value="-13"><output id="apo"></output></label><label for="ar">Roll<input type="range" id="ar" min="-15" max="15" value="0"><output id="aro"></output></label>
+<div class="rods"><div><span>Rod A</span><i id="ra"></i></div><div><span>Rod B</span><i id="rb"></i></div></div><p id="at"></p></div>
+<p>Pitch moves both rods together, so <b>two small motors add up</b> for the push-off of a jump. Roll moves them in opposite directions. This is why the model gives the ankle 50 N·m when each motor is a 25 N·m unit. Engineers call it a <b>parallel mechanism</b>, or RSU after its joints: rotary, spherical, universal.</p>
+<p>You pay for it in information. Motor current now tells you about a mixture of pitch and roll, so ground feel is harder to separate. The SDK hides the geometry in <b>PR mode</b>, where you command pitch and roll, and exposes it in <b>AB mode</b>, where you command the motors and do the maths yourself. <span class="t">SDK</span></p></div></section>
+
+<section id="joint"><h2><i>3</i>Inside one joint</h2>
+<div class="s" data-k="a0" style="padding-top:0"><h3>An actuator is four machines in one can<small>액추에이터</small></h3>
+<p>A motor to make torque, a gearbox to multiply it, a bearing to carry the limb, and a small computer to run it. In the G1 the actuator <b>is</b> the joint: the thigh bolts to one face and the shin to the other. Keep scrolling and it comes apart.</p>
+<p class="note">This is a schematic built from the teardown's description, not Unitree CAD. The motion is real, though: the gears turn at their correct ratio, here 14.5 to 1.</p></div>
+<div class="s" data-k="a1"><h3>Stator and rotor<small>고정자 · 회전자</small></h3>
+<p>The <b>stator</b> stays still: 18 steel teeth, each wrapped in copper. The <b>rotor</b> spins inside it: a thin ring with 16 magnets. <span class="t">Teardown</span> Current through the coils makes a magnetic field that travels round the ring, and the magnets chase it. This is a permanent magnet synchronous motor, <b>PMSM</b>.</p>
+<p>Three choices are visible here. Winding each tooth separately keeps the motor short, at the cost of a slightly rougher field. Coils on the outside touch the housing, so heat has a short way out. And a hollow ring leaves the middle free, which is where the gears go.</p></div>
+<div class="s" data-k="a2"><h3>Two planetary stages<small>유성기어 감속기</small></h3>
+<p>The motor is fast and weak; a leg needs slow and strong. In each stage the central <b>sun</b> drives a set of <b>planets</b> that roll inside a fixed <b>ring</b>, and the <b>carrier</b> holding the planets becomes the output. The first carrier turns the second sun, so the two ratios multiply. The second stage is bigger because it carries the multiplied torque.</p>
+<p>The ratio is the most important number in the robot. It trades three things at once:</p>
+<div class="lab"><label for="gn">Gear ratio<input type="range" id="gn" min="5" max="100" step=".1" value="22.5"><output id="gno"></output></label>
+<div class="bars" id="gb" style="margin:8px 0 0"></div><p id="gt"></p><div class="row" id="gp"></div></div>
+<p>Torque grows with the ratio, speed falls with it, and <b>reflected inertia grows with its square</b>. Reflected inertia is how heavy the spinning rotor feels from the outside. Push on the foot and you must also spin the rotor, 22.5 times faster than the knee.</p>
+<p class="note"><b>A check you can do yourself.</b> Controller code lists the reflected inertia of the 14.3 and 22.5 versions separately. <span class="t">SDK</span> Divide each by its ratio squared and you get 4.98 and 4.96 × 10⁻⁵ kg·m². It is the same rotor. <span class="t i">Inferred</span> Hip pitch and knee are one motor with two gearboxes, which is why one gives speed and the other torque.</p></div>
+<div class="s" data-k="a3"><h3>Why not a harmonic drive?<small>하모닉 감속기</small></h3>
+<p>Factory arms use <b>strain wave</b> gears: a flexible cup that reaches 100 to 1 in one light stage with almost no play. They hold position beautifully. But set the slider above to 100 and see what the leg would feel. When a foot hits the floor, a high-ratio joint cannot give way, so the gear teeth take the blow.</p>
+<p>A low ratio keeps the joint <b>back-drivable</b>: push the limb and the motor turns. Two gifts follow. Impacts pass through the motor rather than breaking teeth. And motor current becomes an honest report of joint torque, so the G1 needs <b>no torque sensor</b>. <span class="t">Teardown</span> That is what quasi-direct drive, <b>QDD</b>, means.</p>
+<blockquote>A factory arm is built to ignore the world. A legged robot is built to be told about it.</blockquote>
+<p>The price is <b>backlash</b>, the small free play between teeth, added up over two stages. At the end of a long arm, a fraction of a degree becomes millimetres at the fingertip.</p></div>
+<div class="s" data-k="a4"><h3>The bearing that carries the limb<small>크로스 롤러 베어링</small></h3>
+<p>Hold a bag straight out to the side and your shoulder is twisted in directions no muscle is driving. Because the actuator is the joint, its output bearing must carry that off-axis load. The G1 uses a large <b>crossed roller bearing</b>: rollers tilted alternately left and right, so one ring resists force and tilt from every side.</p>
+<p>It is not cheap. The alternative is a second bearing outside the actuator and a structure to hold it, which is worse. <span class="t">Teardown</span></p></div>
+<div class="s" data-k="a5"><h3>The board and its two encoders<small>모터 드라이버 · 엔코더</small></h3>
+<p>One round board turns battery DC into three-phase AC with six switches, and handles over 100 A at peak. <span class="t">Teardown</span> To push the magnets the right way it must know the rotor's angle at every instant, so it reads a rotor <b>encoder</b>.</p>
+<p>It also reads a second encoder at the output, through a small plastic gear. The rotor encoder is precise but sits on the wrong side of the backlash. The output encoder says where the limb really is. The first runs the motor; the second tells the truth.</p></div>
+<div class="s" data-k="a6"><h3>Wires through the hollow middle<small>중공축 배선</small></h3>
+<p>Running a separate cable from the battery to every motor would cost a fortune in copper and connectors. Instead power and signal pass through the hollow axis of each joint to the next: a <b>daisy chain</b>.</p>
+<p>So the wires twist every time the joint turns. Fine stranded copper in small bundles survives perhaps a couple of hundred thousand cycles. <span class="t">Teardown</span> A walking hip that swings once every two seconds, eight hours a day, makes that many swings in about two weeks, although small swings wear the copper less than full ones. A lab robot never notices; a factory robot would. This is one of the clearest lines between a research platform and a product.</p></div></section>
+
+<section id="control"><h2><i>4</i>How a joint obeys</h2>
+<div class="s" data-k="pd" style="padding-top:0"><h3>A position command is really a spring<small>PD 제어</small></h3>
+<p>Each motor accepts five numbers: target angle <code>q</code>, target speed <code>dq</code>, extra torque <code>tau</code>, and two gains <code>kp</code> and <code>kd</code>. <span class="t">SDK</span> The joint computes:</p>
+<p><code>torque = tau + kp·(q_target − q) + kd·(dq_target − dq)</code></p>
+<p>That is a spring and a damper. The joint does not go to the target; it is <b>pulled toward</b> it. Load the elbow and watch the model:</p>
+<div class="lab"><label for="kp">Stiffness kp<input type="range" id="kp" min="5" max="150" value="14"><output id="kpo"></output></label><label for="ml">Load in hand<input type="range" id="ml" min="0" max="5" step=".1" value="2"><output id="mlo"></output></label>
+<label class="chk" for="ff"><input type="checkbox" id="ff">Add the load's torque as tau</label><p id="pt" aria-live="polite"></p></div>
+<p>A popular open tracking controller uses a kp of only about 14 at the elbow and 99 at the knee. <span class="t">SDK</span> Such soft gains look like a mistake until you see the trick: <b>the policy learns to aim past the target</b>. It asks for an angle it does not expect to reach, because the error is what produces the force. The "joint position" a policy outputs is a force command in disguise.</p>
+<p>Two consequences. Copy a policy to a robot with different gains and it breaks, even if every angle is right. And a soft joint yields on contact, which is most of what makes a humanoid safe to touch.</p></div>
+<div class="s" data-k="bus"><h3>One shared bloodstream<small>직류 버스</small></h3>
+<p>Red is power, yellow is signal. All motors hang on one <b>DC bus</b>. A motor pushed by the world turns into a generator, so when the robot lands, the legs send current back while the arms may still be drawing it. The voltage jumps around, and available torque moves with it.</p>
+<p>Boards of <b>capacitors</b> along the legs smooth those ripples. <span class="t">Teardown</span> They exist because joints that look independent in your simulator are coupled through the battery. Most training setups give every joint its full torque at all times; a real landing, on a low battery, does not.</p></div></section>
+
+<section id="stack"><h2><i>5</i>From agent to ampere</h2>
+<p>Now climb. Each layer below is slower than the one under it, sees further, and speaks in a different unit. The rate gap between top and bottom is about ten thousand to one.</p>
+<div class="bars" id="rates"></div>
+<p class="note">Bars are on a log scale. The agent, VLA and current-loop rates are typical values, <span class="t i">Inferred</span>. The planner rate is SONIC's, which replans every 100 ms. The rest come from the code cited in each step.</p>
+<style>pre{background:var(--pane);border-radius:8px;padding:14px 16px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:16px 0}code{font:.9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}.where{color:var(--mute);font-size:15px}</style>
+<div class="s" data-k="l5"><h3>Agent<small>에이전트 · 초 단위</small></h3><pre><code>"Help Mina carry the table to the window."
+→ go_to(table) · grasp(edge, near) · carry(window)</code></pre>
+<p>An LLM or VLM breaks a goal into steps, checks whether each one worked, and talks to people and other robots. It knows what a table is. It does not know that this table is about to tip.</p><p class="where"><b>Runs on</b> a server or workstation. <b>Fails by</b> choosing the wrong step, or not noticing that one failed.</p></div>
+<div class="s" data-k="l4"><h3>VLA<small>시각-언어-행동 모델</small></h3><pre><code>image + instruction + body state
+→ head and wrist poses, waist height, walking velocity
+   or: object path for 3 s, grasp points, lift time</code></pre>
+<p>The VLA turns pixels and words into motion intent. The two outputs shown are both real. SONIC's demonstration has GR00T N1.5 emit body targets in the format of its teleoperation system. CoLift has GR00T N1.7 emit the path of the <b>object</b> and leaves the body to the layer below. <span class="t">Paper</span></p>
+<p>This interface is the main design decision in the stack. Body targets cannot say "press harder", because a light touch and a firm push can look identical as motion. Whatever the interface cannot express, the robot cannot be asked to do.</p><p class="where"><b>Runs on</b> a workstation or the Jetson. <b>Fails by</b> planning something the body cannot do.</p></div>
+<div class="s" data-k="l3"><h3>Whole-body controller<small>전신 제어기 · 50 Hz</small></h3>
+<div class="row mv" data-mv="wbc" role="group" aria-label="Play a motion"></div><pre><code>motion command + joint angles, speeds, pelvis gyro, gravity
+→ q_target[29]   every 20 ms</code></pre>
+<p>A reinforcement-learned policy, trained in simulation, that keeps the robot upright while following the command. <b>This is where the floating base is handled</b>, and the lowest layer that knows the robot can fall.</p>
+<p>It learned dynamics by experiencing them: act, get pushed, adjust. No amount of video gives a VLA that loop, which is why running a VLA faster does not replace this layer.</p><p class="where"><b>Runs on</b> the Jetson or a nearby PC. <b>Fails by</b> meeting contacts it never saw in training.</p></div>
+<div class="s" data-k="l2"><h3>Joint command<small>저수준 명령 · 최대 500 Hz</small></h3><pre><code>topic rt/lowcmd     every 2 ms in Unitree's example
+motor_cmd[i] = { mode, q, dq, tau, kp, kd }   i = 0…28
+motor_state[i] = { q, dq, tau_est, temperature, … }</code></pre>
+<p>The narrow waist of the whole system. Everything above ends up as this message, and everything below starts from it. Policy targets are held or interpolated between updates while the spring law runs much faster on the joint. <span class="t i">Inferred</span></p><p class="where"><b>Runs over</b> DDS messages on the robot's internal network. <b>Fails by</b> stale commands: a spring pulling toward an old target.</p></div>
+<div class="s" data-k="l1"><h3>Current control<small>전류 제어 · FOC</small></h3><pre><code>torque → current → three phase voltages → six switches</code></pre>
+<p><b>Field-oriented control</b> turns the three AC currents into two steady numbers in the rotor's own frame: one that makes torque and one that only makes heat. It drives the second to zero. This runs on the board inside each joint, thousands of times a second. <span class="t i">Inferred</span></p>
+<p>And there the chain ends: current in copper, a pull on 16 magnets, 22.5 times the torque at the knee, a foot pushing on the floor.</p></div>
+<div class="s" data-k="doors"><h3>Four doors into a real G1</h3>
+<p>If you want an agent or a policy to drive the robot, you choose how deep to enter. The deeper the door, the more of the robot's safety becomes your job. <span class="t">SDK</span></p>
+<dl><div><dt>Loco client</dt><dd>Send walking velocity, standing height or a wave. Unitree balances. The right first door for an LLM agent: each call is a tool with a clear meaning.</dd></div>
+<div><dt><code>rt/arm_sdk</code></dt><dd>Send arm targets with a blend weight from 0 to 1. Unitree keeps the legs. The right door for tabletop manipulation.</dd></div>
+<div><dt><code>rt/dex3/…</code></dt><dd>Seven motors per hand, commanded separately. Combine with either neighbour.</dd></div>
+<div><dt><code>rt/lowcmd</code></dt><dd>All 29 joints. You must first release Unitree's motion service, and from then on nobody is balancing but you. Whole-body policies live here. Use a gantry.</dd></div></dl></div></section>
+
+<section id="split"><h2><i>6</i>Where to cut the body</h2>
+<div class="s" data-k="couple" style="padding-top:0"><h3>Why some systems split upper and lower body</h3>
+<p>Nothing in the hardware asks for it. In the low-level message all 29 body joints sit in one flat list, and a leg entry looks exactly like an arm entry. Splitting is a <b>design choice</b>: legs get a learned balance policy, arms get inverse kinematics or a human operator, and each can be trained, tested and replaced alone.</p>
+<p>Physics does not respect the cut. Hold a load in front of you and the combined centre of mass moves forward:</p>
+<div class="lab"><label for="cm">Load<input type="range" id="cm" min="0" max="8" step=".5" value="3"><output id="cmo"></output></label><label for="cd">Distance ahead<input type="range" id="cd" min="10" max="60" value="40"><output id="cdo"></output></label>
+<style>.foot{position:relative;height:70px;margin:16px 0 0}.foot i{position:absolute;bottom:22px;height:14px;background:var(--line);border-radius:3px 7px 3px 3px;left:0;right:0}.foot b{position:absolute;bottom:22px;width:3px;height:42px;background:var(--red);margin-left:-1px}.foot span{position:absolute;bottom:-4px;font-size:14px;color:var(--mute)}</style>
+<div class="foot"><i></i><b id="cb"></b><span style="left:0">Heel</span><span style="right:0">Toe</span></div><p id="ct"></p></div>
+<p>That is the static case. Fast arm motion adds reaction forces on top. A split controller survives by treating the arms as a disturbance the legs must reject. A unified one can <b>use</b> them: lean back before lifting, swing an arm to recover, kick while balancing.</p>
+<style>table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:20px 0}th{text-align:left;font-weight:600;border-bottom:1px solid var(--ink);padding:8px 12px 8px 0}td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}</style>
+<table><thead><tr><th>Work</th><th>Cut</th><th>What is sent down</th></tr></thead><tbody>
+<tr><td><a href="https://arxiv.org/abs/2412.07773">Mobile-TeleVision</a></td><td>Split</td><td>Arm targets, plus a learned summary of arm motion so the legs can anticipate it</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2502.13013">HOMIE</a></td><td>Split</td><td>Walking and squat height; arms follow an exoskeleton</td></tr>
+<tr><td><a href="https://github.com/NVlabs/GR00T-WholeBodyControl">GR00T Decoupled WBC</a></td><td>Split</td><td>RL for the lower body, inverse kinematics for the upper</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2505.02833">TWIST</a></td><td>Unified</td><td>Whole-body motion retargeted from a person</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2511.07820">SONIC</a></td><td>Unified</td><td>Robot, human or mixed motion through one shared token space</td></tr>
+<tr><td><a href="https://lunarlab-gatech.github.io/CoMic-Bench/">CoLift</a></td><td>Unified</td><td>Object path and this robot's grasps</td></tr>
+</tbody></table>
+<p>Read the last column downward. The field is moving from sending the body's motion toward sending the <b>effect wanted in the world</b>. The more the message describes the object, the more dynamics the lower layer has to own.</p></div>
+<div class="s" data-k="team"><h3>Two robots, one table<small>분산 협력</small></h3>
+<p>When two G1s lift one object, the table becomes a joint between them. Each robot feels the other through it, whether or not they exchange a message.</p>
+<p>CoLift robots send no messages, but they do estimate each other's pose by camera and share a clock that starts with the episode. Heave-Ho also avoids the network and synchronises by <b>speaking aloud</b>. <span class="t">Paper</span> So "no communication" can hide three separate assumptions: no messages, no view of the partner, no shared time. State which you mean.</p>
+<p>CoMic-Bench also offers a clean diagnosis of where such a stack breaks. Same controller, two sources of plan:</p>
+<div class="bars"><div><span>Recorded object plan</span><i style="width:73.7%"></i><b>73.7%</b></div><div><span>Plan predicted by the VLA</span><i style="width:34.5%;--c:var(--red)"></i><b>34.5%</b></div></div>
+<p>Placement success, two-G1 test clips. <span class="t">Paper</span> Handing the controller a good plan roughly doubles success, so in this setup the larger loss is <b>above</b> the controller. Run this swap in any hierarchy before deciding which layer to improve.</p>
+<blockquote>Every layer hides the one below. Good research starts by asking what it hid.</blockquote></div></section>
+
+<section id="qa" data-k="end"><h2><i>7</i>Questions</h2>
+<style>details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 34px 14px 0;font-weight:600;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:6px;top:10px;font:400 22px var(--serif);color:var(--mute)}details[open] summary::after{content:"−"}</style>
+<details open><summary>Which gear ratio is right: 7.8, 15 or 22.5?</summary><p>The sources disagree. One teardown video gives 7.77 to 1 for the actuator on the table, the other about 15 to 1. Unitree's own files list 14.3 and 22.5 for hips, 16 for the arm-class units and 32 for a newer shoulder motor. I use Unitree's numbers. The 7.77 may be one stage, another unit or a transcription slip; I could not settle it.</p></details>
+<details><summary>Is the knee 90, 120, 121 or 139 N·m?</summary><p>All four are published. The brochure gives 90 for the basic G1 and 120 for the EDU. Unitree's newer motor table says 121. The simulation model used here allows 139. If you train with 139 and deploy on a robot that gives 120, the policy may count on torque that is not there.</p></details>
+<details><summary>Does landing really recharge the battery?</summary><p>Current does flow back when the motors resist motion; that follows from how a magnet motor works. How much of it usefully reaches the battery is not something I found measured, so treat "it recharges while walking" as marketing until someone shows the numbers.</p></details>
+<details><summary>Can an LLM control the motors directly?</summary><p>It can write to the topic. But the joint needs a fresh, sensible target every few milliseconds, corrected for contacts the model cannot feel. Put the LLM at the door that matches its speed and let a trained controller own the fast loop.</p></details>
+<details><summary>What should I learn next?</summary><p>In order: rigid-body kinematics on this model in MuJoCo; one joint with PD control; floating-base dynamics and centroidal momentum; train a motion-tracking policy; then swap its command interface and measure what breaks. Each step tests one layer of this page.</p></details></section>
+
+<section id="terms"><h2><i>8</i>Glossary</h2>
+<style>#q{width:100%;height:46px;padding:0 14px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}</style>
+<input id="q" type="search" placeholder="Search in English or Korean" aria-label="Search the glossary"><dl id="gl"></dl><p id="none" hidden>No term matches.</p></section>
+
+<section id="refs" style="padding-bottom:120px"><h2>Sources</h2>
+<style>#refs li{margin:0 0 9px;font-size:15px;line-height:1.5}#refs ul{padding-left:18px}</style>
+<ul><li><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1">MuJoCo Menagerie, Unitree G1</a>: the 3D model, masses, joint ranges and limits. Meshes © Unitree Robotics, BSD-3-Clause, simplified for the web. <a href="/assets/g1/g1-model-license.txt">Licence</a></li>
+<li><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree, G1 description</a>: revisions, gear ratios, motor table, sensor frames</li>
+<li><a href="https://github.com/unitreerobotics/unitree_sdk2">Unitree SDK2</a>: message fields, topics, 2 ms example loop, ankle modes</li>
+<li><a href="https://github.com/HybridRobotics/whole_body_tracking">BeyondMimic, whole_body_tracking</a>: reflected inertias, gains, 50 Hz policy step</li>
+<li>Munro Live, two G1 teardown videos, one with Schaeffler, read as transcripts. <a href="https://humanoid.guide/unitree-g1-teardown-reveals-actuator-and-cooling-tradeoffs/">Written summary</a></li>
+<li><a href="https://www.unitree.com/g1">Unitree G1 specifications</a>: battery, sensors, torque ratings</li>
+<li><a href="https://lunarlab-gatech.github.io/CoMic-Bench/">CoMic-Bench and CoLift</a> · <a href="https://arxiv.org/abs/2611.22275">Heave-Ho</a> · <a href="https://arxiv.org/abs/2511.07820">SONIC</a> · <a href="https://arxiv.org/abs/2505.02833">TWIST</a> · <a href="https://arxiv.org/abs/2502.13013">HOMIE</a> · <a href="https://arxiv.org/abs/2412.07773">Mobile-TeleVision</a></li>
+<li>Haoyang Weng, <a href="https://haoyangweng.pages.dev/blog/2026-10-steerable-interaction-competence/en/">Beyond Motion Tracking</a>: the style of this page, and the argument about expressive interfaces in section 5</li></ul><!-- site:series --></section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="viewer.js"></script>
+<script src="page.js"></script>
+</body></html>

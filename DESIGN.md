@@ -107,6 +107,14 @@ How it's built is described in `README.md`, under *The header mark*.
   into the page. The source `.excalidraw` files stay linked so they can be
   edited.
 
+- **Interactive posts** keep their own two-column layout: text on the left, a
+  sticky 3D model or diagram on the right.
+  - `assets/css/interactive.css` maps their colours and type onto the site's.
+  - The build adds the nav, theme toggle, date line and series links.
+  - Robot meshes and sprites are shared in `assets/g1/`.
+  - *Feel the numbers* is the one multi-colour page: there, colour names a body
+    part.
+
 ## Misc page
 
 - **Short, bulleted sections:** Honors & Awards, Research Experience,
